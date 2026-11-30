@@ -1,6 +1,69 @@
 (()=>{const f=document.getElementById("supportMessageForm"),b=document.getElementById("supportSubmit"),s=document.getElementById("supportMessageStatus"),i=document.getElementById("supportFile"),label=document.getElementById("supportFileLabel"),notice=document.getElementById("supportFileNotice"),progress=document.getElementById("supportFileProgress"),sel=document.getElementById("supportLanguage"),base="https://growth-ai.edtiktok.workers.dev";if(!f||!b||!s||!i)return;
+
+const gate = document.getElementById("browserCheck");
+const panel = document.getElementById("technicalSupport");
+const title = document.getElementById("checkTitle");
+const status = document.getElementById("checkStatus");
+const retry = document.getElementById("checkRetry");
+const gateWords = {
+ en:["Verifying browser…","You're not a robot, right?","Verification unavailable. Please try again.","Try again"],
+ ru:["Проверяем браузер…","Подтвердите, что вы человек.","Проверка недоступна. Попробуйте ещё раз.","Повторить"],
+ uk:["Перевіряємо браузер…","Підтвердьте, що ви людина.","Перевірка недоступна. Спробуйте ще раз.","Повторити"],
+ kk:["Браузер тексерілуде…","Адам екеніңізді растаңыз.","Тексеру қолжетімсіз. Қайталап көріңіз.","Қайталау"],
+ zh:["正在验证浏览器…","请确认您是真人。","暂时无法验证，请重试。","重试"],
+ hy:["Ստուգվում է դիտարկիչը…","Հաստատեք, որ մարդ եք։","Ստուգումն անհասանելի է։ Կրկին փորձեք։","Կրկին փորձել"]
+};
+let counted = false;
+let grant = "", validUntil = 0, widget, failed = false, started = false, generation = 0;
+function gateText() {
+ const w = gateWords[sel.value] || gateWords.en;
+ title.textContent = w[0]; status.textContent = w[failed ? 2 : 1]; retry.textContent = w[3];
+}
+function showError() { failed = true; gateText(); retry.hidden = false; }
+function startCheck() {
+ const attempt = ++generation;
+ started = true; failed = false; retry.hidden = true; gateText();
+ if (widget !== undefined) { window.turnstile.remove(widget); widget = undefined; }
+ function render() {
+  if (attempt !== generation) return;
+  widget = window.turnstile.render("#turnstileWidget", {
+   sitekey: "0x4AAAAAAGZ7kCrFLC0S-c2n", action:"support_entry", language:"auto",
+   callback: async token => {
+    try {
+     const result = await fetch(base + "/browser-check", {method:"POST",headers:{"Content-Type":"text/plain"},body:token,credentials:"omit",redirect:"error"});
+     if (!result.ok) throw Error();
+     const data = await result.json();
+     if (attempt !== generation || !data.ticket) return;
+     grant = data.ticket; validUntil = data.expires;
+     gate.hidden = true; panel.hidden = false;
+     window.dispatchEvent(new Event("support-verified"));
+     if (!counted && !navigator.globalPrivacyControl && navigator.doNotTrack !== "1" && window.doNotTrack !== "1") {
+      counted = true;
+      fetch(base + "/site-event", {method:"POST",headers:{"Content-Type":"text/plain","X-Browser-Ticket":grant},body:JSON.stringify({event:"page_open"}),credentials:"omit",redirect:"error"}).catch(()=>{});
+     }
+    } catch { if (attempt === generation) showError(); }
+   },
+   "error-callback": () => { if (attempt === generation) showError(); },
+   "expired-callback": () => { if (attempt === generation && !gate.hidden) showError(); }
+  });
+ }
+ if (window.turnstile) { render(); return; }
+ document.getElementById("turnstileLoader")?.remove();
+ const script = document.createElement("script");
+ script.id = "turnstileLoader"; script.src = "https://challenges.cloudflare.com/turnstile/v0/api.js?render=explicit";
+ script.onload = render; script.onerror = showError; document.head.appendChild(script);
+}
+async function browserTicket() {
+ if (grant && validUntil > Date.now() + 5000) return grant;
+ const ready = new Promise(resolve => window.addEventListener("support-verified", () => resolve(grant), {once:true}));
+ if (gate.hidden || !started) { gate.hidden = false; panel.hidden = true; startCheck(); }
+ return ready;
+}
+retry.addEventListener("click", startCheck); sel.addEventListener("change", gateText);
+startCheck();
+
 const words={"en":["Attach a file (1 KB to 10 GB)","Files are stored on secure servers. Support receives a private link valid for 1 day. Do not upload dangerous files."],"ru":["Прикрепить файл (от 1 КБ до 10 ГБ)","Файлы хранятся на защищённых серверах. Поддержка получает закрытую ссылку на 1 день. Не загружайте опасные файлы."],"uk":["Прикріпити файл (від 1 КБ до 10 ГБ)","Файли зберігаються на захищених серверах. Підтримка отримує приватне посилання на 1 день. Не завантажуйте небезпечні файли."],"kk":["Файл тіркеу (1 КБ-тан 10 ГБ-қа дейін)","Файлдар қорғалған серверлерде сақталады. Қолдау қызметі 1 күнге жарамды жеке сілтеме алады. Қауіпті файлдарды жүктемеңіз."],"zh":["添加附件（1 KB 至 10 GB）","文件存储在安全服务器上。支持团队收到有效期为 1 天的私密链接。请勿上传危险文件。"],"hy":["Կցել ֆայլ (1 ԿԲ-ից մինչև 10 ԳԲ)","Ֆայլերը պահվում են պաշտպանված սերվերներում։ Աջակցությունը ստանում է 1 օր վավեր մասնավոր հղում։ Մի վերբեռնեք վտանգավոր ֆայլեր։"]};function lang(){const w=words[sel.value]||words.en;label.textContent=w[0];notice.textContent=w[1]}lang();sel.addEventListener("change",lang);let cache=null;
-async function post(path,body,key){const headers={"Content-Type":key&&path.includes("/part/")?"application/octet-stream":"text/plain"};if(key)headers.Authorization="Bearer "+key;const r=await fetch(base+path,{method:"POST",headers,body,credentials:"omit",redirect:"error"});const v=await r.json();if(!r.ok)throw Error(v.error||"upload_failed");return v}
+async function post(path,body,key){const headers={"Content-Type":key&&path.includes("/part/")?"application/octet-stream":"text/plain"};if(path==="/files/start"||path==="/support-message")headers["X-Browser-Ticket"]=await browserTicket();if(key)headers.Authorization="Bearer "+key;const r=await fetch(base+path,{method:"POST",headers,body,credentials:"omit",redirect:"error"});const v=await r.json();if(!r.ok)throw Error(v.error||"upload_failed");return v}
 async function attach(file){if(!file)return null;if(file.size<1000)throw Error("file_too_small");if(file.size>10000000000)throw Error("file_too_large");if(!cache||cache.file!==file){const d=await post("/files/start",JSON.stringify({name:file.name,size:file.size,consent:true}));cache={file,id:d.id,key:d.key,partSize:d.partSize,next:1,finished:false}}const a=cache;progress.hidden=false;progress.max=100;while((a.next-1)*a.partSize<file.size){const start=(a.next-1)*a.partSize,end=Math.min(file.size,start+a.partSize);await post("/files/part/"+a.id+"?n="+a.next,file.slice(start,end),a.key);a.next++;progress.value=Math.floor(end/file.size*100);s.textContent="Uploading / Загрузка: "+progress.value+"%"}if(!a.finished){await post("/files/finish/"+a.id,"",a.key);a.finished=true}return {id:a.id,key:a.key}}
 i.addEventListener("change",()=>{cache=null;progress.hidden=true;progress.value=0});
 f.addEventListener("submit",async e=>{e.preventDefault();if(b.disabled||!f.reportValidity())return;const d=new FormData(f),file=i.files[0],p={name:d.get("name"),email:d.get("email"),subject:d.get("subject"),username:d.get("model"),model:d.get("model"),version:d.get("version"),message:d.get("message"),consent:d.has("consent"),diagnostics:false};b.disabled=true;i.disabled=true;s.textContent="Sending… / Отправка…";try{if(file){p.attachment=await attach(file)}const v=await post("/support-message",JSON.stringify(p));if(v.sent!==true)throw Error("delivery");s.textContent="Message sent / Сообщение отправлено";f.reset();cache=null;progress.hidden=true;progress.value=0}catch(e){s.textContent=e.message==="file_too_small"?"File must be at least 1 KB / Файл должен быть не меньше 1 КБ":e.message==="file_too_large"?"File exceeds 10 GB / Файл больше 10 ГБ":e.message==="upload_limit"?"Daily upload limit reached / Дневной лимит загрузки исчерпан":"Delivery or upload not confirmed. Try again. / Загрузка или отправка не подтверждена. Повторите попытку."}finally{b.disabled=false;i.disabled=false}})})();
