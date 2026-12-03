@@ -27,17 +27,17 @@ button,input,select{font:inherit}.wrap{max-width:980px;margin:auto;padding:30px 
   <div class="top"><div><div class="eyebrow">Protected workspace</div><h1>Camera Control</h1><p class="muted" style="margin:4px 0 0">Signed in as <b id="who"></b></p></div><button class="btn" id="logout">Sign out</button></div>
   <div class="divider"></div>
   <h2>Camera profile</h2>
-  <p class="muted">Connection details are sent to the private API. Cloud ID and camera credentials are encrypted by the backend and are not shown again.</p>
+  <p class="muted">Connection details are sent to the private API. Cloud ID and camera credentials are encrypted by the backend and are never displayed in the camera list.</p>
   <form id="camera-form">
    <div class="grid">
-    <div class="field"><label for="cam-name">Camera name</label><input id="cam-name" value="Main Camera" required maxlength="100"></div>
+    <div class="field"><label for="cam-name">Camera name</label><input id="cam-name" placeholder="Enter camera name" required maxlength="100"></div>
     <div class="field"><label for="cam-type">Connection type</label><select id="cam-type"><option value="XM_CLOUD_P2P">XM / iCSee Cloud P2P</option><option value="ONVIF">ONVIF</option><option value="RTSP">RTSP</option><option value="XM">XM proprietary</option></select></div>
-    <div class="field"><label for="cam-ip">Camera IP / host</label><input id="cam-ip" value="192.168.1.4" maxlength="255"></div>
-    <div class="field"><label for="cam-port">Port</label><input id="cam-port" type="number" value="9958" min="1" max="65535"></div>
+    <div class="field"><label for="cam-ip">Camera IP / host</label><input id="cam-ip" placeholder="Enter camera IP / host" maxlength="255"></div>
+    <div class="field"><label for="cam-port">Port</label><input id="cam-port" type="number" placeholder="Port" min="1" max="65535"></div>
     <div class="field"><label for="cloud-id">Cloud ID</label><input id="cloud-id" autocomplete="off" placeholder="Enter device Cloud ID"></div>
-    <div class="field"><label for="cam-user">Camera username</label><input id="cam-user" value="Edmon" autocomplete="off"></div>
+    <div class="field"><label for="cam-user">Camera username</label><input id="cam-user" autocomplete="off" placeholder="Camera username"></div>
     <div class="field"><label for="cam-pass">Camera password</label><input id="cam-pass" type="password" autocomplete="new-password" placeholder="Enter camera password"></div>
-    <div class="field"><label for="cam-vendor">Manufacturer</label><input id="cam-vendor" value="XM / iCSee"></div>
+    <div class="field"><label for="cam-vendor">Manufacturer</label><input id="cam-vendor" placeholder="Manufacturer (optional)"></div>
    </div>
    <div class="actions"><button class="btn primary" type="submit">Save camera securely</button></div>
   </form>
@@ -67,10 +67,11 @@ $('signin').addEventListener('click',async()=>{
  catch(e){setStatus('login-status',e.message,'bad')}
  finally{$('signin').disabled=false}
 });
-async function loadCameras(){try{const rows=await request('/api/cameras');$('cameras').innerHTML=rows.length?rows.map(c=>'<div class="camera"><strong>'+esc(c.name)+'</strong><small>'+esc(c.host)+(c.port?':'+c.port:'')+' · '+esc(c.protocol)+' · '+esc(c.manufacturer)+'</small><div class="actions"><button class="btn" data-delete="'+c.id+'">Remove profile</button></div></div>').join(''):'<p class="muted">No saved camera profiles.</p>'}
+async function loadCameras(){try{const rows=await request('/api/cameras');$('cameras').innerHTML=rows.length?rows.map(c=>'<div class="camera"><strong>'+esc(c.name)+'</strong><small>'+esc(c.protocol==='XM_CLOUD_P2P'?'Cloud ID connection':(c.host||'Host not set'))+(c.port?':'+c.port:'')+' · '+esc(c.protocol)+' · '+esc(c.manufacturer)+'</small><div class="actions"><button class="btn" data-delete="'+esc(c.id)+'">Remove profile</button></div></div>').join(''):'<p class="muted">No saved camera profiles.</p>'}
 catch(e){setStatus('camera-status',e.message,'bad')}}
 function esc(s){return String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
-$('camera-form').addEventListener('submit',async e=>{e.preventDefault();const payload={name:$('cam-name').value.trim(),manufacturer:$('cam-vendor').value.trim()||'Unknown',model:'',host:$('cam-ip').value.trim(),port:Number($('cam-port').value)||null,protocol:$('cam-type').value,notes:'',cloud_id:$('cloud-id').value.trim(),camera_username:$('cam-user').value.trim(),camera_password:$('cam-pass').value};try{await request('/api/cameras',{method:'POST',body:JSON.stringify(payload)});$('cloud-id').value='';$('cam-pass').value='';setStatus('camera-status','Camera profile saved. Secret fields were encrypted by the server.','good');await loadCameras()}catch(err){setStatus('camera-status',err.message,'bad')}});
+$('cam-type').addEventListener('change',()=>{const cloud=$('cam-type').value==='XM_CLOUD_P2P';$('cloud-id').required=cloud;$('cam-ip').required=!cloud;$('cam-ip').placeholder=cloud?'Optional for Cloud ID connection':'Enter camera IP / host';$('cloud-id').placeholder=cloud?'Enter device Cloud ID (required)':'Cloud ID (optional)'});$('cam-type').dispatchEvent(new Event('change'));
+$('camera-form').addEventListener('submit',async e=>{e.preventDefault();const payload={name:$('cam-name').value.trim(),manufacturer:$('cam-vendor').value.trim()||'Unknown',model:'',host:$('cam-ip').value.trim(),port:Number($('cam-port').value)||null,protocol:$('cam-type').value,notes:'',cloud_id:$('cloud-id').value.trim(),camera_username:$('cam-user').value.trim(),camera_password:$('cam-pass').value};try{await request('/api/cameras',{method:'POST',body:JSON.stringify(payload)});$('cloud-id').value='';$('cam-pass').value='';$('cam-user').value='';$('cam-name').value='';$('cam-ip').value='';$('cam-port').value='';$('cam-vendor').value='';setStatus('camera-status','Camera profile saved. Secret fields were encrypted by the server.','good');await loadCameras()}catch(err){setStatus('camera-status',err.message,'bad')}});
 $('cameras').addEventListener('click',async e=>{const b=e.target.closest('[data-delete]');if(!b)return;if(!confirm('Remove this camera profile and its encrypted credentials?'))return;try{await request('/api/cameras/'+b.dataset.delete,{method:'DELETE'});await loadCameras();setStatus('camera-status','Camera profile removed.','good')}catch(err){setStatus('camera-status',err.message,'bad')}});
 $('refresh').addEventListener('click',loadCameras);
 $('logout').addEventListener('click',async()=>{try{await request('/api/auth/logout',{method:'POST'})}catch{}token='';username='';$('app-card').classList.add('hidden');$('login-card').classList.remove('hidden');$('password').value='';setStatus('login-status','Signed out.','good')});
