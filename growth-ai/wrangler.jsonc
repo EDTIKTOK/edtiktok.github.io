@@ -1,0 +1,47 @@
+{
+  "name": "growth-ai",
+  "main": "worker.js",
+  "compatibility_date": "2026-11-27",
+  "workers_dev": true,
+  "preview_urls": false,
+  "keep_vars": true,
+  "rules": [
+    {
+      "type": "Text",
+      "globs": [
+        "**/*.html"
+      ],
+      "fallthrough": true
+    }
+  ],
+  "durable_objects": {
+    "bindings": [
+      {
+        "name": "AI_BUDGET",
+        "class_name": "AIBudget"
+      }
+    ]
+  },
+  "migrations": [
+    {
+      "tag": "ai-budget-v1",
+      "new_sqlite_classes": [
+        "AIBudget"
+      ]
+    }
+  ],
+  "observability": {
+    "enabled": true,
+    "head_sampling_rate": 1,
+    "logs": {
+      "enabled": true,
+      "invocation_logs": false
+    }
+  },
+  "r2_buckets": [
+    {
+      "binding": "SUPPORT_FILES",
+      "bucket_name": "growth-ai-support-files"
+    }
+  ]
+}
