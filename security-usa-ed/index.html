@@ -32,7 +32,7 @@ button,input,select{font:inherit}.wrap{max-width:980px;margin:auto;padding:30px 
    <div class="grid">
     <div class="field"><label for="cam-name">Camera name</label><input id="cam-name" value="Main Camera" required maxlength="100"></div>
     <div class="field"><label for="cam-type">Connection type</label><select id="cam-type"><option value="XM_CLOUD_P2P">XM / iCSee Cloud P2P</option><option value="ONVIF">ONVIF</option><option value="RTSP">RTSP</option><option value="XM">XM proprietary</option></select></div>
-    <div class="field"><label for="cam-ip">Camera IP / host</label><input id="cam-ip" value="192.168.1.4" required maxlength="255"></div>
+    <div class="field"><label for="cam-ip">Camera IP / host</label><input id="cam-ip" value="192.168.1.4" maxlength="255"></div>
     <div class="field"><label for="cam-port">Port</label><input id="cam-port" type="number" value="9958" min="1" max="65535"></div>
     <div class="field"><label for="cloud-id">Cloud ID</label><input id="cloud-id" autocomplete="off" placeholder="Enter device Cloud ID"></div>
     <div class="field"><label for="cam-user">Camera username</label><input id="cam-user" value="Edmon" autocomplete="off"></div>
@@ -52,11 +52,11 @@ button,input,select{font:inherit}.wrap{max-width:980px;margin:auto;padding:30px 
 <script>
 (()=>{'use strict';
 const $=id=>document.getElementById(id);
-const API_BASE=''; // Set this to the deployed Security USA ED Cloudflare Worker URL.
+const API_BASE=window.SUED_API_BASE || ''; // Supplied by the deployment config when the Worker is live.
 let api=API_BASE,token='',username='';
 function setStatus(id,message,kind=''){const el=$(id);el.textContent=message;el.className='status '+kind}
 function cleanBase(value){return value.trim().replace(/\/+$/,'')}
-async function request(path,options={}){const headers={'Content-Type':'application/json',...(options.headers||{})};if(token)headers.Authorization='Bearer '+token;const response=await fetch(api+path,{...options,headers});if(response.status===204)return null;let data={};try{data=await response.json()}catch{}if(!response.ok)throw new Error(data.detail||('Request failed ('+response.status+')'));return data}
+async function request(path,options={}){const headers={'Content-Type':'application/json',...(options.headers||{})};if(token)headers.Authorization='Bearer '+token;const response=await fetch(api+path,{...options,headers});if(response.status===204)return null;let data={};try{data=await response.json()}catch{}if(!response.ok)throw new Error(data.error||data.detail||('Request failed ('+response.status+')'));return data}
 $('signin').addEventListener('click',async()=>{
  const user=$('login').value.trim(),pass=$('password').value;
  if(!api||!/^https:\/\//i.test(api)){setStatus('login-status','Server is not connected yet.','bad');return}
