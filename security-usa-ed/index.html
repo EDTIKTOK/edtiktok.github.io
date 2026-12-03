@@ -3,128 +3,81 @@
 <head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="theme-color" content="#07111f">
-<title>Security USA ED — Camera Control</title>
+<title>Security USA ED — Secure Camera VMS</title>
 <style>
-:root{color-scheme:dark;--bg:#07111f;--panel:#101f32;--panel2:#0c192a;--line:#263b54;--text:#edf5ff;--muted:#9bb0c8;--cyan:#51e0d0;--blue:#6ea8ff;--amber:#f2bd70;--red:#ff7f86;--green:#65d6a4}
-*{box-sizing:border-box}body{margin:0;background:radial-gradient(ellipse at 80% -20%,#183b5b 0,transparent 45%),var(--bg);color:var(--text);font:14px/1.5 Inter,system-ui,-apple-system,Segoe UI,sans-serif}
-button,input,select,textarea{font:inherit}button{cursor:pointer}.shell{display:flex;min-height:100vh}.sidebar{width:248px;flex:0 0 248px;background:#091626;border-right:1px solid var(--line);padding:24px 15px;display:flex;flex-direction:column}.brand{display:flex;align-items:center;gap:11px;padding:0 10px 28px}.brandmark{width:38px;height:38px;border-radius:12px;background:linear-gradient(145deg,#54e3d0,#4788ff);display:grid;place-items:center;color:#061a2b;font-size:20px;font-weight:900}.brand strong{display:block;font-size:15px;letter-spacing:.04em}.brand small{color:var(--muted);font-size:10px;letter-spacing:.18em}.navlabel{padding:12px 12px 7px;color:#7188a3;font-size:10px;letter-spacing:.15em;text-transform:uppercase}.nav button{width:100%;display:flex;gap:12px;align-items:center;text-align:left;border:0;background:transparent;color:#a8bbd1;padding:11px 12px;border-radius:10px;margin:2px 0}.nav button:hover,.nav button.active{background:#142b42;color:#fff}.nav button.active{box-shadow:inset 3px 0 var(--cyan)}.nav .ico{width:19px;text-align:center;color:var(--cyan);font-size:16px}.sidefoot{margin-top:auto;padding:14px 10px;color:#8198b2;font-size:11px;border-top:1px solid var(--line)}.main{flex:1;min-width:0}.topbar{height:72px;border-bottom:1px solid var(--line);display:flex;align-items:center;justify-content:space-between;padding:0 30px;background:#091626aa;backdrop-filter:blur(12px);position:sticky;top:0;z-index:5}.crumb{color:var(--muted);font-size:12px}.topright{display:flex;align-items:center;gap:14px}.pill{border:1px solid var(--line);border-radius:99px;padding:6px 10px;color:var(--muted);font-size:11px}.avatar{width:34px;height:34px;border-radius:50%;background:#1c3b58;display:grid;place-items:center;color:var(--cyan);font-weight:800}.content{max-width:1440px;padding:28px 30px 55px;margin:auto}.pagehead{display:flex;align-items:flex-start;justify-content:space-between;gap:20px;margin-bottom:22px}.eyebrow{color:var(--cyan);font-size:10px;letter-spacing:.18em;text-transform:uppercase;font-weight:800}.pagehead h1{font-size:clamp(25px,3vw,34px);line-height:1.15;margin:5px 0}.sub{color:var(--muted);margin:0}.btn{border:1px solid var(--line);background:#172b42;color:var(--text);padding:10px 14px;border-radius:9px}.btn:hover{filter:brightness(1.15)}.btn.primary{background:linear-gradient(110deg,#50dfd0,#83b6ff);color:#071b2b;border:0;font-weight:800}.btn.small{padding:7px 10px;font-size:12px}.grid{display:grid;gap:15px}.stats{grid-template-columns:repeat(4,minmax(0,1fr));margin-bottom:18px}.stat,.panel{background:linear-gradient(145deg,#12243a,#0e1c2e);border:1px solid var(--line);border-radius:15px}.stat{padding:17px 18px}.stathead{display:flex;justify-content:space-between;color:var(--muted);font-size:12px}.statnum{font-size:30px;font-weight:800;margin:8px 0 0;letter-spacing:-.04em}.statnote{font-size:11px;color:#8299b3}.staticon{color:var(--cyan);font-size:19px}.cols{grid-template-columns:minmax(0,1.65fr) minmax(280px,.85fr)}.panel{padding:18px;min-width:0}.panelhead{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-bottom:15px}.panelhead h2{font-size:15px;margin:0}.panelhead p{font-size:11px;color:var(--muted);margin:2px 0 0}.camera-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}.cam{border:1px solid var(--line);border-radius:12px;overflow:hidden;background:#091727}.camview{height:145px;background:radial-gradient(circle at 50% 50%,#1a3851,#091523 68%);display:grid;place-items:center;position:relative;color:#7e9bb7}.camview .lens{font-size:34px;opacity:.8}.camview .camtag{position:absolute;left:10px;top:10px;font-size:10px;background:#0b1828cc;padding:4px 7px;border-radius:6px}.camview .offline{position:absolute;right:10px;top:10px;color:var(--amber);font-size:10px}.caminfo{padding:11px 12px;display:flex;justify-content:space-between;gap:8px;align-items:center}.caminfo strong{display:block;font-size:12px}.caminfo small{color:var(--muted);font-size:10px}.dot{display:inline-block;width:7px;height:7px;border-radius:50%;background:var(--amber);margin-right:5px}.activity{display:flex;gap:10px;padding:11px 0;border-bottom:1px solid #20334a}.activity:last-child{border:0}.eventicon{width:30px;height:30px;border-radius:9px;background:#1a3448;display:grid;place-items:center;color:var(--cyan);flex:none}.activity strong{display:block;font-size:12px}.activity small{color:var(--muted);font-size:10px}.empty{padding:24px 10px;text-align:center;color:var(--muted);font-size:12px}.section{display:none}.section.active{display:block}.formgrid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}.field label{display:block;color:var(--muted);font-size:11px;margin:0 0 5px}.field input,.field select,.field textarea{width:100%;padding:10px 11px;background:#091727;border:1px solid var(--line);border-radius:8px;color:var(--text);outline:none}.field input:focus,.field select:focus,.field textarea:focus{border-color:var(--cyan)}.field.full{grid-column:1/-1}.help{font-size:11px;color:var(--muted);margin-top:5px}.notice{border:1px solid #71552d;background:#2b2419;color:#e9c58d;padding:12px 14px;border-radius:10px;font-size:12px;margin:14px 0}.notice.info{border-color:#284f67;background:#10283b;color:#a8d7ef}.actions{display:flex;gap:9px;flex-wrap:wrap;margin-top:16px}.tablewrap{overflow:auto}table{border-collapse:collapse;width:100%;font-size:12px}th,td{text-align:left;padding:11px 9px;border-bottom:1px solid var(--line);white-space:nowrap}th{color:#8da4bd;font-weight:600}.tag{font-size:10px;border-radius:20px;padding:4px 8px;background:#2b271e;color:var(--amber)}.tag.good{background:#15352e;color:var(--green)}.tag.blue{background:#142f46;color:#91c8ee}.switchrow{display:flex;justify-content:space-between;align-items:center;padding:13px 0;border-bottom:1px solid var(--line)}.switchrow strong{display:block;font-size:12px}.switchrow small{color:var(--muted);font-size:10px}.switch{appearance:none;width:36px;height:20px;background:#31465c;border-radius:20px;position:relative;cursor:pointer;flex:none}.switch:checked{background:#278f83}.switch:before{content:"";position:absolute;width:14px;height:14px;top:3px;left:3px;border-radius:50%;background:white;transition:.15s}.switch:checked:before{left:19px}.footer{color:#7188a3;font-size:10px;margin-top:25px}.toast{position:fixed;bottom:22px;right:22px;background:#153a38;border:1px solid #2c8b7c;color:#d6fff7;padding:12px 16px;border-radius:10px;z-index:20;display:none;max-width:340px}.toast.show{display:block}.mobilemenu{display:none}
-@media(max-width:950px){.sidebar{width:210px;flex-basis:210px}.stats{grid-template-columns:repeat(2,1fr)}.cols{grid-template-columns:1fr}}
-@media(max-width:680px){.shell{display:block}.sidebar{width:auto;display:block;padding:10px 12px;border-right:0;border-bottom:1px solid var(--line)}.brand{padding:4px 6px 10px}.brandmark{width:32px;height:32px}.navlabel,.sidefoot{display:none}.nav{display:flex;overflow:auto;gap:4px}.nav button{white-space:nowrap;width:auto;padding:8px 10px;font-size:11px}.nav .ico{display:none}.topbar{height:54px;padding:0 15px}.content{padding:20px 14px 40px}.pagehead{display:block}.pagehead .btn{margin-top:13px}.camera-grid{grid-template-columns:1fr}.formgrid{grid-template-columns:1fr}.field.full{grid-column:auto}.stats{gap:9px}.stat{padding:13px}.statnum{font-size:25px}.topright .pill{display:none}}
+:root{color-scheme:dark;--bg:#07111f;--panel:#102238;--line:#29445e;--text:#edf5ff;--muted:#9bb0c8;--cyan:#55dfd0;--red:#ff858b;--green:#70dfad}
+*{box-sizing:border-box}body{margin:0;min-height:100vh;background:radial-gradient(ellipse at 80% -20%,#1a4565 0,transparent 48%),var(--bg);color:var(--text);font:15px/1.5 Inter,system-ui,Segoe UI,sans-serif}
+button,input,select{font:inherit}.wrap{max-width:980px;margin:auto;padding:30px 18px 60px}.brand{display:flex;align-items:center;gap:12px;margin:8px 0 34px}.logo{width:46px;height:46px;border-radius:14px;background:linear-gradient(145deg,#55dfd0,#75aaff);color:#071b2b;display:grid;place-items:center;font-weight:900;font-size:23px}.brand b{display:block;letter-spacing:.07em}.brand small{color:var(--muted);font-size:10px;letter-spacing:.2em}.card{max-width:520px;margin:7vh auto 0;background:linear-gradient(145deg,#132940,#0d1d30);border:1px solid var(--line);border-radius:18px;padding:26px;box-shadow:0 25px 90px #0005}.card.wide{max-width:850px;margin:0 auto}.eyebrow{color:var(--cyan);font-size:10px;letter-spacing:.2em;font-weight:800;text-transform:uppercase}h1{font-size:29px;margin:6px 0 5px}h2{font-size:17px;margin:0 0 14px}.muted{color:var(--muted);font-size:13px;margin:0 0 20px}.field{margin:13px 0}.field label{display:block;color:var(--muted);font-size:12px;margin-bottom:6px}.field input,.field select{width:100%;background:#081827;border:1px solid var(--line);color:var(--text);border-radius:9px;padding:12px;outline:none}.field input:focus,.field select:focus{border-color:var(--cyan)}.grid{display:grid;grid-template-columns:1fr 1fr;gap:0 14px}.btn{border:1px solid var(--line);background:#18344d;color:var(--text);border-radius:9px;padding:11px 15px;cursor:pointer}.btn.primary{background:linear-gradient(110deg,#55dfd0,#8db8ff);color:#071b2b;border:0;font-weight:800}.btn:disabled{opacity:.5;cursor:not-allowed}.actions{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin-top:17px}.status{font-size:12px;color:var(--muted);margin-top:14px;min-height:18px}.status.bad{color:var(--red)}.status.good{color:var(--green)}.hidden{display:none!important}.top{display:flex;align-items:center;justify-content:space-between;gap:12px;margin:20px 0}.camera{border:1px solid var(--line);background:#0a1b2d;border-radius:12px;padding:15px;margin:12px 0}.camera strong{display:block}.camera small{color:var(--muted)}.tag{display:inline-block;border-radius:20px;padding:4px 9px;background:#163c38;color:var(--green);font-size:10px}.notice{padding:12px 14px;border:1px solid #71552d;background:#2b2419;color:#e9c58d;border-radius:9px;font-size:12px;margin:14px 0}.notice.info{border-color:#28516b;background:#102b40;color:#b6dff2}.footer{text-align:center;color:#728ba5;font-size:11px;margin-top:35px}.divider{height:1px;background:var(--line);margin:20px 0}
+@media(max-width:620px){.wrap{padding:18px 12px}.card{padding:20px;margin-top:4vh}.grid{grid-template-columns:1fr}h1{font-size:25px}.top{align-items:flex-start}}
 </style>
 </head>
 <body>
-<div class="shell">
-<aside class="sidebar">
- <div class="brand"><div class="brandmark">S</div><div><strong>SECURITY USA ED</strong><small>CAMERA CONTROL</small></div></div>
- <div class="navlabel">Workspace</div>
- <nav class="nav" aria-label="Main navigation">
-  <button class="active" data-page="dashboard"><span class="ico">▦</span>Dashboard</button>
-  <button data-page="cameras"><span class="ico">◉</span>Live Cameras</button>
-  <button data-page="add"><span class="ico">＋</span>Add Camera</button>
-  <button data-page="motion"><span class="ico">⌁</span>Motion Detection</button>
-  <button data-page="notifications"><span class="ico">✉</span>Email Alerts</button>
-  <button data-page="recording"><span class="ico">◷</span>Recording</button>
-  <button data-page="settings"><span class="ico">⚙</span>Settings</button>
- </nav>
- <div class="sidefoot">SECURE VIDEO MANAGEMENT<br>Prototype build · v0.1</div>
-</aside>
-<div class="main">
- <header class="topbar"><div class="crumb">Security USA ED <span style="color:#58738f">/</span> <span id="crumb">Dashboard</span></div><div class="topright"><span class="pill">● Local demo mode</span><div class="avatar">ED</div></div></header>
- <main class="content">
-  <section class="section active" id="page-dashboard">
-   <div class="pagehead"><div><div class="eyebrow">Security overview</div><h1>Dashboard</h1><p class="sub">Monitor your camera network from one place.</p></div><button class="btn primary" data-goto="add">＋ Add a camera</button></div>
-   <div class="grid stats">
-    <div class="stat"><div class="stathead">Registered cameras <span class="staticon">◉</span></div><div class="statnum" id="stat-cameras">0</div><div class="statnote">Saved in this browser</div></div>
-    <div class="stat"><div class="stathead">Online cameras <span class="staticon">⌁</span></div><div class="statnum">—</div><div class="statnote">Live status needs a camera connection</div></div>
-    <div class="stat"><div class="stathead">Motion events <span class="staticon">⌖</span></div><div class="statnum">—</div><div class="statnote">Waiting for event integration</div></div>
-    <div class="stat"><div class="stathead">Storage <span class="staticon">▤</span></div><div class="statnum">—</div><div class="statnote">Recording service not connected</div></div>
+<div class="wrap">
+ <div class="brand"><div class="logo">S</div><div><b>SECURITY USA ED</b><small>SECURE CAMERA VMS</small></div></div>
+
+ <section class="card" id="login-card">
+  <div class="eyebrow">Administrator access</div>
+  <h1>Sign in</h1>
+  <p class="muted">Sign in to manage your camera connection. Credentials are checked by the private VMS server.</p>
+  <div class="field"><label for="api">Private API server URL (HTTPS)</label><input id="api" type="url" placeholder="https://your-private-api.example.com" autocomplete="url"></div>
+  <div class="field"><label for="login">Username</label><input id="login" autocomplete="username" value="camerasecurity"></div>
+  <div class="field"><label for="password">Password</label><input id="password" type="password" autocomplete="current-password" placeholder="VMS administrator password"></div>
+  <div class="actions"><button class="btn primary" id="signin">Sign in</button></div>
+  <div class="status" id="login-status" role="status" aria-live="polite">Backend connection must be configured by the administrator.</div>
+  <div class="notice">This website is the public interface only. The login will work after the private API is deployed with HTTPS. Passwords are not saved in this page.</div>
+ </section>
+
+ <section class="card wide hidden" id="app-card">
+  <div class="top"><div><div class="eyebrow">Protected workspace</div><h1>Camera Control</h1><p class="muted" style="margin:4px 0 0">Signed in as <b id="who"></b></p></div><button class="btn" id="logout">Sign out</button></div>
+  <div class="divider"></div>
+  <h2>Camera profile</h2>
+  <p class="muted">Connection details are sent to the private API. Cloud ID and camera credentials are encrypted by the backend and are not shown again.</p>
+  <form id="camera-form">
+   <div class="grid">
+    <div class="field"><label for="cam-name">Camera name</label><input id="cam-name" value="Main Camera" required maxlength="100"></div>
+    <div class="field"><label for="cam-type">Connection type</label><select id="cam-type"><option value="XM_CLOUD_P2P">XM / iCSee Cloud P2P</option><option value="ONVIF">ONVIF</option><option value="RTSP">RTSP</option><option value="XM">XM proprietary</option></select></div>
+    <div class="field"><label for="cam-ip">Camera IP / host</label><input id="cam-ip" value="192.168.1.4" required maxlength="255"></div>
+    <div class="field"><label for="cam-port">Port</label><input id="cam-port" type="number" value="9958" min="1" max="65535"></div>
+    <div class="field"><label for="cloud-id">Cloud ID</label><input id="cloud-id" autocomplete="off" placeholder="Enter device Cloud ID"></div>
+    <div class="field"><label for="cam-user">Camera username</label><input id="cam-user" value="Edmon" autocomplete="off"></div>
+    <div class="field"><label for="cam-pass">Camera password</label><input id="cam-pass" type="password" autocomplete="new-password" placeholder="Enter camera password"></div>
+    <div class="field"><label for="cam-vendor">Manufacturer</label><input id="cam-vendor" value="XM / iCSee"></div>
    </div>
-   <div class="grid cols">
-    <div class="panel"><div class="panelhead"><div><h2>Camera overview</h2><p>Your configured devices</p></div><button class="btn small" data-goto="cameras">View all</button></div><div class="camera-grid" id="dashboard-cameras"></div></div>
-    <div class="panel"><div class="panelhead"><div><h2>Recent activity</h2><p>System and camera events</p></div><span class="tag blue">Demo</span></div><div class="empty">No camera events yet.<br>Connect a compatible camera and event service to see activity here.</div></div>
-   </div>
-  </section>
-  <section class="section" id="page-cameras">
-   <div class="pagehead"><div><div class="eyebrow">Device management</div><h1>Live Cameras</h1><p class="sub">Manage camera profiles and connection details.</p></div><button class="btn primary" data-goto="add">＋ Add camera</button></div>
-   <div class="panel"><div class="panelhead"><div><h2>Your cameras</h2><p>Video preview is not active until a compatible stream gateway is configured.</p></div><span class="tag">Not connected</span></div><div class="camera-grid" id="all-cameras"></div></div>
-   <div class="notice info">RTSP streams cannot be played directly by most browsers. A secure gateway is required to convert supported camera streams to browser-compatible video.</div>
-  </section>
-  <section class="section" id="page-add">
-   <div class="pagehead"><div><div class="eyebrow">Device onboarding</div><h1>Add a Camera</h1><p class="sub">Create a local profile for an iCSee, XM, ONVIF or RTSP camera.</p></div></div>
-   <div class="panel"><div class="panelhead"><div><h2>Camera details</h2><p>Only non-secret device information is saved in this browser.</p></div></div>
-    <form id="camera-form"><div class="formgrid">
-     <div class="field"><label for="cam-name">Camera name *</label><input id="cam-name" required maxlength="60" placeholder="Front Door"></div>
-     <div class="field"><label for="cam-brand">Manufacturer / ecosystem</label><select id="cam-brand"><option>iCSee / XM</option><option>ONVIF compatible</option><option>RTSP camera</option><option>Other / Unknown</option></select></div>
-     <div class="field"><label for="cam-model">Model</label><input id="cam-model" maxlength="80" placeholder="Model / hardware revision"></div>
-     <div class="field"><label for="cam-host">Local IP address or hostname</label><input id="cam-host" maxlength="120" placeholder="192.168.1.100"></div>
-     <div class="field"><label for="cam-protocol">Connection method</label><select id="cam-protocol"><option>To be detected</option><option>ONVIF</option><option>RTSP</option><option>Vendor API (iCSee / XM)</option></select></div>
-     <div class="field"><label for="cam-port">Port (optional)</label><input id="cam-port" inputmode="numeric" maxlength="5" placeholder="e.g. 554"></div>
-     <div class="field full"><label for="cam-notes">Notes</label><textarea id="cam-notes" rows="3" maxlength="300" placeholder="Location, firmware version, hardware details…"></textarea></div>
-    </div>
-    <div class="notice">For safety, do not enter camera passwords here. This prototype stores camera labels and network addresses only. Secure credential handling will be implemented on the backend.</div>
-    <div class="actions"><button class="btn primary" type="submit">Save camera profile</button><button class="btn" type="reset">Clear form</button></div>
-   </form></div>
-  </section>
-  <section class="section" id="page-motion">
-   <div class="pagehead"><div><div class="eyebrow">Detection rules</div><h1>Motion Detection</h1><p class="sub">Prepare event rules for compatible camera integrations.</p></div></div>
-   <div class="panel"><div class="notice info">These are configuration placeholders. No motion is detected until a camera event feed or analytics service is connected.</div>
-    <div class="switchrow"><div><strong>Motion event processing</strong><small>Enable event ingestion from supported cameras</small></div><input class="switch" type="checkbox" disabled></div>
-    <div class="switchrow"><div><strong>Person detection</strong><small>Requires camera AI events or an analytics service</small></div><input class="switch" type="checkbox" disabled></div>
-    <div class="switchrow"><div><strong>Vehicle detection</strong><small>Requires compatible camera analytics</small></div><input class="switch" type="checkbox" disabled></div>
-    <div class="switchrow"><div><strong>Detection schedule</strong><small>24/7 schedule will be configurable after backend setup</small></div><span class="tag">Pending</span></div>
-   </div>
-  </section>
-  <section class="section" id="page-notifications">
-   <div class="pagehead"><div><div class="eyebrow">Alert delivery</div><h1>Email Notifications</h1><p class="sub">SMTP settings will be stored securely by the server, not in this page.</p></div></div>
-   <div class="panel"><div class="notice">SMTP delivery is not active in this static prototype. Do not enter an email password or SMTP app password here.</div>
-    <div class="formgrid">
-     <div class="field"><label>SMTP server</label><input disabled placeholder="smtp.example.com"></div><div class="field"><label>SMTP port</label><input disabled placeholder="587"></div>
-     <div class="field"><label>Sender email</label><input disabled placeholder="alerts@example.com"></div><div class="field"><label>Recipient email</label><input disabled placeholder="you@example.com"></div>
-    </div>
-    <div class="switchrow"><div><strong>Motion alert emails</strong><small>Send an email when motion is detected</small></div><input class="switch" type="checkbox" disabled></div>
-    <div class="switchrow"><div><strong>Person detected alerts</strong><small>Send a separate alert for person events</small></div><input class="switch" type="checkbox" disabled></div>
-    <div class="actions"><button class="btn" disabled>Save SMTP settings</button><span class="tag">Backend required</span></div>
-   </div>
-  </section>
-  <section class="section" id="page-recording">
-   <div class="pagehead"><div><div class="eyebrow">Video archive</div><h1>Recording</h1><p class="sub">Recording and playback configuration.</p></div></div>
-   <div class="panel"><div class="notice info">Recording requires a server-side stream gateway and storage location. GitHub Pages cannot record video or run background services.</div>
-    <div class="switchrow"><div><strong>Continuous recording</strong><small>24/7 recording to configured storage</small></div><input class="switch" type="checkbox" disabled></div>
-    <div class="switchrow"><div><strong>Motion-based recording</strong><small>Record clips when motion events arrive</small></div><input class="switch" type="checkbox" disabled></div>
-    <div class="formgrid" style="margin-top:16px"><div class="field"><label>Retention period</label><select disabled><option>Choose after storage setup</option></select></div><div class="field"><label>Storage destination</label><select disabled><option>Not configured</option></select></div></div>
-   </div>
-  </section>
-  <section class="section" id="page-settings">
-   <div class="pagehead"><div><div class="eyebrow">Platform configuration</div><h1>Admin Settings</h1><p class="sub">Security and system configuration.</p></div></div>
-   <div class="panel"><h2 style="font-size:15px;margin:0 0 12px">Platform status</h2>
-    <div class="switchrow"><div><strong>Web interface</strong><small>Static GitHub Pages frontend</small></div><span class="tag good">Available</span></div>
-    <div class="switchrow"><div><strong>Secure administrator login</strong><small>Requires server-side authentication and session management</small></div><span class="tag">Not configured</span></div>
-    <div class="switchrow"><div><strong>Camera connection gateway</strong><small>Required for live video and device commands</small></div><span class="tag">Not connected</span></div>
-    <div class="switchrow"><div><strong>SMTP notification service</strong><small>Required for outbound email alerts</small></div><span class="tag">Not connected</span></div>
-    <div class="notice">Important: a password check implemented only in HTML/JavaScript is not secure. We will add administrator login after deploying a protected backend. Never publish passwords, API keys, camera credentials or SMTP secrets in this GitHub repository.</div>
-   </div>
-  </section>
-  <div class="footer">SECURITY USA ED · Camera Control · Prototype interface only. Device compatibility and live functions require hardware testing and a secure backend.</div>
- </main>
+   <div class="actions"><button class="btn primary" type="submit">Save camera securely</button></div>
+  </form>
+  <div class="status" id="camera-status" role="status" aria-live="polite"></div>
+  <div class="divider"></div>
+  <div class="top"><h2 style="margin:0">Saved cameras</h2><button class="btn" id="refresh">Refresh</button></div>
+  <div id="cameras"><p class="muted">Loading camera profiles…</p></div>
+  <div class="notice info">Saving a profile does not mean the camera is online. Live video and XM Cloud P2P commands require a compatible vendor SDK/API and a secure network path. Do not expose the camera port to the public internet.</div>
+ </section>
+ <div class="footer">SECURITY USA ED · Private API required · Camera credentials are not embedded in this public website.</div>
 </div>
-</div>
-<div class="toast" id="toast" role="status" aria-live="polite"></div>
 <script>
 (()=>{'use strict';
-const names={dashboard:'Dashboard',cameras:'Live Cameras',add:'Add Camera',motion:'Motion Detection',notifications:'Email Notifications',recording:'Recording',settings:'Admin Settings'};
-const $=id=>document.getElementById(id);let cameras=[];
-try{const saved=JSON.parse(localStorage.getItem('sued-camera-profiles')||'[]');if(Array.isArray(saved))cameras=saved}catch{}
-function toast(msg){const el=$('toast');el.textContent=msg;el.classList.add('show');setTimeout(()=>el.classList.remove('show'),2800)}
-function go(page){if(!names[page])return;document.querySelectorAll('.section').forEach(s=>s.classList.toggle('active',s.id==='page-'+page));document.querySelectorAll('.nav button').forEach(b=>b.classList.toggle('active',b.dataset.page===page));$('crumb').textContent=names[page];window.scrollTo({top:0,behavior:'smooth'})}
-document.querySelectorAll('[data-page]').forEach(b=>b.addEventListener('click',()=>go(b.dataset.page)));
-document.querySelectorAll('[data-goto]').forEach(b=>b.addEventListener('click',()=>go(b.dataset.goto)));
-function escapeHTML(s){return String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
-function card(c){return '<article class="cam"><div class="camview"><span class="camtag">'+escapeHTML(c.brand)+'</span><span class="offline">● Profile saved</span><div class="lens">◉</div></div><div class="caminfo"><div><strong>'+escapeHTML(c.name)+'</strong><small>'+escapeHTML(c.host||'IP not set')+' · '+escapeHTML(c.protocol)+'</small></div><button class="btn small" data-remove="'+escapeHTML(c.id)+'" aria-label="Remove '+escapeHTML(c.name)+'">Remove</button></div></article>'}
-function render(){ $('stat-cameras').textContent=cameras.length;const html=cameras.length?cameras.map(card).join(''):'<div class="empty" style="grid-column:1/-1">No camera profiles yet.<br>Choose “Add a camera” to register your first device.</div>'; $('dashboard-cameras').innerHTML=html;$('all-cameras').innerHTML=html}
-document.addEventListener('click',e=>{const b=e.target.closest('[data-remove]');if(!b)return;cameras=cameras.filter(c=>c.id!==b.dataset.remove);persist();toast('Camera profile removed.')});
-function persist(){try{localStorage.setItem('sued-camera-profiles',JSON.stringify(cameras));render()}catch{toast('Browser storage is unavailable. Profile was not saved.')}}
-$('camera-form').addEventListener('submit',e=>{e.preventDefault();const c={id:Date.now().toString(36)+Math.random().toString(36).slice(2,7),name:$('cam-name').value.trim(),brand:$('cam-brand').value,model:$('cam-model').value.trim(),host:$('cam-host').value.trim(),protocol:$('cam-protocol').value,port:$('cam-port').value.trim(),notes:$('cam-notes').value.trim()};if(!c.name)return;cameras.push(c);persist();e.target.reset();toast('Camera profile saved in this browser. No connection has been made.');go('cameras')});
-render();
+const $=id=>document.getElementById(id);
+let api='',token='',username='';
+function setStatus(id,message,kind=''){const el=$(id);el.textContent=message;el.className='status '+kind}
+function cleanBase(value){return value.trim().replace(/\/+$/,'')}
+async function request(path,options={}){const headers={'Content-Type':'application/json',...(options.headers||{})};if(token)headers.Authorization='Bearer '+token;const response=await fetch(api+path,{...options,headers});if(response.status===204)return null;let data={};try{data=await response.json()}catch{}if(!response.ok)throw new Error(data.detail||('Request failed ('+response.status+')'));return data}
+$('api').value=localStorage.getItem('sued-api-url')||'';
+$('signin').addEventListener('click',async()=>{
+ api=cleanBase($('api').value);const user=$('login').value.trim(),pass=$('password').value;
+ if(!api||!/^https:\/\//i.test(api)){setStatus('login-status','Enter the HTTPS URL of the private API server.','bad');return}
+ if(!user||!pass){setStatus('login-status','Enter username and password.','bad');return}
+ $('signin').disabled=true;setStatus('login-status','Connecting to the private server…');
+ try{const result=await request('/api/auth/login',{method:'POST',body:JSON.stringify({username:user,password:pass})});token=result.access_token;username=user;localStorage.setItem('sued-api-url',api);$('password').value='';$('who').textContent=username;$('login-card').classList.add('hidden');$('app-card').classList.remove('hidden');await loadCameras();setStatus('camera-status','Signed in.','good')}
+ catch(e){setStatus('login-status',e.message,'bad')}
+ finally{$('signin').disabled=false}
+});
+async function loadCameras(){try{const rows=await request('/api/cameras');$('cameras').innerHTML=rows.length?rows.map(c=>'<div class="camera"><strong>'+esc(c.name)+'</strong><small>'+esc(c.host)+(c.port?':'+c.port:'')+' · '+esc(c.protocol)+' · '+esc(c.manufacturer)+'</small><div class="actions"><button class="btn" data-delete="'+c.id+'">Remove profile</button></div></div>').join(''):'<p class="muted">No saved camera profiles.</p>'}
+catch(e){setStatus('camera-status',e.message,'bad')}}
+function esc(s){return String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
+$('camera-form').addEventListener('submit',async e=>{e.preventDefault();const payload={name:$('cam-name').value.trim(),manufacturer:$('cam-vendor').value.trim()||'Unknown',model:'',host:$('cam-ip').value.trim(),port:Number($('cam-port').value)||null,protocol:$('cam-type').value,notes:'',cloud_id:$('cloud-id').value.trim(),camera_username:$('cam-user').value.trim(),camera_password:$('cam-pass').value};try{await request('/api/cameras',{method:'POST',body:JSON.stringify(payload)});$('cloud-id').value='';$('cam-pass').value='';setStatus('camera-status','Camera profile saved. Secret fields were encrypted by the server.','good');await loadCameras()}catch(err){setStatus('camera-status',err.message,'bad')}});
+$('cameras').addEventListener('click',async e=>{const b=e.target.closest('[data-delete]');if(!b)return;if(!confirm('Remove this camera profile and its encrypted credentials?'))return;try{await request('/api/cameras/'+b.dataset.delete,{method:'DELETE'});await loadCameras();setStatus('camera-status','Camera profile removed.','good')}catch(err){setStatus('camera-status',err.message,'bad')}});
+$('refresh').addEventListener('click',loadCameras);
+$('logout').addEventListener('click',async()=>{try{await request('/api/auth/logout',{method:'POST'})}catch{}token='';username='';$('app-card').classList.add('hidden');$('login-card').classList.remove('hidden');$('password').value='';setStatus('login-status','Signed out.','good')});
 })();
 </script>
-</body></html>
+</body>
+</html>
