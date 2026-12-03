@@ -16,15 +16,11 @@ button,input,select{font:inherit}.wrap{max-width:980px;margin:auto;padding:30px 
  <div class="brand"><div class="logo">S</div><div><b>SECURITY USA ED</b><small>SECURE CAMERA VMS</small></div></div>
 
  <section class="card" id="login-card">
-  <div class="eyebrow">Administrator access</div>
-  <h1>Sign in</h1>
-  <p class="muted">Sign in to manage your camera connection. Credentials are checked by the private VMS server.</p>
-  <div class="field"><label for="api">Private API server URL (HTTPS)</label><input id="api" type="url" placeholder="https://your-private-api.example.com" autocomplete="url"></div>
-  <div class="field"><label for="login">Username</label><input id="login" autocomplete="username" value="camerasecurity"></div>
-  <div class="field"><label for="password">Password</label><input id="password" type="password" autocomplete="current-password" placeholder="VMS administrator password"></div>
-  <div class="actions"><button class="btn primary" id="signin">Sign in</button></div>
-  <div class="status" id="login-status" role="status" aria-live="polite">Backend connection must be configured by the administrator.</div>
-  <div class="notice">This website is the public interface only. The login will work after the private API is deployed with HTTPS. Passwords are not saved in this page.</div>
+  <h1>LOGIN</h1>
+  <div class="field"><label for="login">LOGIN</label><input id="login" autocomplete="username" placeholder="Enter login"></div>
+  <div class="field"><label for="password">PASSWORD</label><input id="password" type="password" autocomplete="current-password" placeholder="Enter password"></div>
+  <div class="actions"><button class="btn primary" id="signin">LOGIN</button></div>
+  <div class="status" id="login-status" role="status" aria-live="polite"></div>
  </section>
 
  <section class="card wide hidden" id="app-card">
@@ -51,22 +47,22 @@ button,input,select{font:inherit}.wrap{max-width:980px;margin:auto;padding:30px 
   <div id="cameras"><p class="muted">Loading camera profiles…</p></div>
   <div class="notice info">Saving a profile does not mean the camera is online. Live video and XM Cloud P2P commands require a compatible vendor SDK/API and a secure network path. Do not expose the camera port to the public internet.</div>
  </section>
- <div class="footer">SECURITY USA ED · Private API required · Camera credentials are not embedded in this public website.</div>
+
 </div>
 <script>
 (()=>{'use strict';
 const $=id=>document.getElementById(id);
-let api='',token='',username='';
+const API_BASE=''; // Set this to the deployed Security USA ED Cloudflare Worker URL.
+let api=API_BASE,token='',username='';
 function setStatus(id,message,kind=''){const el=$(id);el.textContent=message;el.className='status '+kind}
 function cleanBase(value){return value.trim().replace(/\/+$/,'')}
 async function request(path,options={}){const headers={'Content-Type':'application/json',...(options.headers||{})};if(token)headers.Authorization='Bearer '+token;const response=await fetch(api+path,{...options,headers});if(response.status===204)return null;let data={};try{data=await response.json()}catch{}if(!response.ok)throw new Error(data.detail||('Request failed ('+response.status+')'));return data}
-$('api').value=localStorage.getItem('sued-api-url')||'';
 $('signin').addEventListener('click',async()=>{
- api=cleanBase($('api').value);const user=$('login').value.trim(),pass=$('password').value;
- if(!api||!/^https:\/\//i.test(api)){setStatus('login-status','Enter the HTTPS URL of the private API server.','bad');return}
+ const user=$('login').value.trim(),pass=$('password').value;
+ if(!api||!/^https:\/\//i.test(api)){setStatus('login-status','Server is not connected yet.','bad');return}
  if(!user||!pass){setStatus('login-status','Enter username and password.','bad');return}
  $('signin').disabled=true;setStatus('login-status','Connecting to the private server…');
- try{const result=await request('/api/auth/login',{method:'POST',body:JSON.stringify({username:user,password:pass})});token=result.access_token;username=user;localStorage.setItem('sued-api-url',api);$('password').value='';$('who').textContent=username;$('login-card').classList.add('hidden');$('app-card').classList.remove('hidden');await loadCameras();setStatus('camera-status','Signed in.','good')}
+ try{const result=await request('/api/auth/login',{method:'POST',body:JSON.stringify({username:user,password:pass})});token=result.access_token;username=user; $('password').value='';$('who').textContent=username;$('login-card').classList.add('hidden');$('app-card').classList.remove('hidden');await loadCameras();setStatus('camera-status','Signed in.','good')}
  catch(e){setStatus('login-status',e.message,'bad')}
  finally{$('signin').disabled=false}
 });
