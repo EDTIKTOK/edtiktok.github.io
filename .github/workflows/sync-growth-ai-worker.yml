@@ -1,0 +1,67 @@
+name: Sync website to growth-ai Worker
+
+on:
+  push:
+    branches:
+      - main
+    paths:
+      - "growth-ai/**"
+      - "favicon.png"
+      - "site.webmanifest"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: sync-growth-ai-worker
+  cancel-in-progress: false
+
+jobs:
+  sync:
+    name: Sync website files to Worker repository
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out website repository
+        uses: actions/checkout@v4
+
+      - name: Require cross-repository token
+        env:
+          GROWTH_AI_REPO_TOKEN: \${{ secrets.GROWTH_AI_REPO_TOKEN }}
+        run: |
+          if [ -z "$GROWTH_AI_REPO_TOKEN" ]; then
+            echo "::error::Add the GROWTH_AI_REPO_TOKEN Actions secret with Contents read/write access to EDTIKTOK/growth-ai."
+            exit 1
+          fi
+
+      - name: Check out Worker repository
+        uses: actions/checkout@v4
+        with:
+          repository: EDTIKTOK/growth-ai
+          ref: main
+          token: \${{ secrets.GROWTH_AI_REPO_TOKEN }}
+          path: worker-repo
+
+      - name: Copy website files into Worker source repository
+        shell: bash
+        run: |
+          set -euo pipefail
+          cp growth-ai/app.html worker-repo/app.html
+          cp growth-ai/upload-support.js worker-repo/upload-support.js
+          cp growth-ai/privacy.html worker-repo/privacy.html
+          cp growth-ai/terms.html worker-repo/terms.html
+          cp growth-ai/app-i18n.js worker-repo/app-i18n.js
+          cp growth-ai/upload-status-i18n.js worker-repo/upload-status-i18n.js
+          cp favicon.png worker-repo/favicon.png
+          cp site.webmanifest worker-repo/site.webmanifest
+
+          cd worker-repo
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add app.html upload-support.js privacy.html terms.html app-i18n.js upload-status-i18n.js favicon.png site.webmanifest
+          if git diff --cached --quiet; then
+            echo "No website changes to sync."
+            exit 0
+          fi
+          git commit -m "Sync website files from edtiktok.github.io"
+          git push origin HEAD:main
