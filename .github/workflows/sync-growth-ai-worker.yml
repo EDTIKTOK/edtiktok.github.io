@@ -27,7 +27,7 @@ jobs:
 
       - name: Require cross-repository token
         env:
-          GROWTH_AI_REPO_TOKEN: \${{ secrets.GROWTH_AI_REPO_TOKEN }}
+          GROWTH_AI_REPO_TOKEN: ${{ secrets.GROWTH_AI_REPO_TOKEN }}
         run: |
           if [ -z "$GROWTH_AI_REPO_TOKEN" ]; then
             echo "::error::Add the GROWTH_AI_REPO_TOKEN Actions secret with Contents read/write access to EDTIKTOK/growth-ai."
@@ -39,7 +39,7 @@ jobs:
         with:
           repository: EDTIKTOK/growth-ai
           ref: main
-          token: \${{ secrets.GROWTH_AI_REPO_TOKEN }}
+          token: ${{ secrets.GROWTH_AI_REPO_TOKEN }}
           path: worker-repo
 
       - name: Copy website files into Worker source repository
