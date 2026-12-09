@@ -1,5 +1,5 @@
 name: Pull Cloudflare Worker source into GitHub Pages mirror
-# Cloudflare Worker repository is canonical; Pages is a downstream mirror.
+# Cloudflare Worker repository is canonical; Pages is a downstream mirror, including standalone legal-page translation scripts.
 
 on:
   push:
