@@ -6,28 +6,28 @@ const title = document.getElementById("checkTitle");
 const status = document.getElementById("checkStatus");
 const retry = document.getElementById("checkRetry");
 const gateWords = {
- en:["Verifying browser…","You're not a robot, right?","Verification unavailable. Please try again.","Try again"],
- ru:["Проверяем браузер…","Подтвердите, что вы человек.","Проверка недоступна. Попробуйте ещё раз.","Повторить"],
- uk:["Перевіряємо браузер…","Підтвердьте, що ви людина.","Перевірка недоступна. Спробуйте ще раз.","Повторити"],
- kk:["Браузер тексерілуде…","Адам екеніңізді растаңыз.","Тексеру қолжетімсіз. Қайталап көріңіз.","Қайталау"],
- zh:["正在验证浏览器…","请确认您是真人。","暂时无法验证，请重试。","重试"],
- hy:["Ստուգվում է դիտարկիչը…","Հաստատեք, որ մարդ եք։","Ստուգումն անհասանելի է։ Կրկին փորձեք։","Կրկին փորձել"]
+ en:["Verifying browser…","You're not a robot, right?","Verification unavailable. Please try again.","Try again","Cloudflare is retrying the browser check…","Try Incognito, disable VPN/proxy and blocking extensions, or switch networks."],
+ ru:["Проверяем браузер…","Подтвердите, что вы человек.","Проверка недоступна. Попробуйте ещё раз.","Повторить","Cloudflare повторяет проверку браузера…","Попробуйте режим инкогнито, отключите VPN/прокси и блокирующие расширения либо смените сеть."],
+ uk:["Перевіряємо браузер…","Підтвердьте, що ви людина.","Перевірка недоступна. Спробуйте ще раз.","Повторити","Cloudflare повторює перевірку браузера…","Спробуйте режим інкогніто, вимкніть VPN/проксі та блокувальні розширення або змініть мережу."],
+ kk:["Браузер тексерілуде…","Адам екеніңізді растаңыз.","Тексеру қолжетімсіз. Қайталап көріңіз.","Қайталау","Cloudflare браузерді қайта тексеріп жатыр…","Инкогнито режимін қолданып көріңіз, VPN/проксиді және бұғаттаушы кеңейтімдерді өшіріңіз немесе желіні өзгертіңіз."],
+ zh:["正在验证浏览器…","请确认您是真人。","暂时无法验证，请重试。","重试","Cloudflare 正在重试浏览器验证…","请尝试无痕模式，关闭 VPN/代理和拦截类扩展，或切换网络。"],
+ hy:["Ստուգվում է դիտարկիչը…","Հաստատեք, որ մարդ եք։","Ստուգումն անհասանելի է։ Կրկին փորձեք։","Կրկին փորձել","Cloudflare-ը կրկնում է դիտարկչի ստուգումը…","Փորձեք ինկոգնիտո ռեժիմը, անջատեք VPN-ը/պրոքսին և արգելափակող ընդլայնումները կամ փոխեք ցանցը։"]
 };
 let counted = false;
-let grant = "", validUntil = 0, widget, failed = false, started = false, generation = 0;
+let grant = "", validUntil = 0, widget, failed = false, started = false, generation = 0, retryableErrors = 0;
 function gateText() {
  const w = gateWords[sel.value] || gateWords.en;
  title.textContent = w[0]; status.textContent = w[failed ? 2 : 1]; retry.textContent = w[3];
 }
-function showError() { failed = true; gateText(); retry.hidden = false; }
+function showError(code) { failed = true; gateText(); if (code !== undefined && code !== null) { const value = String(code).slice(0,32); const w = gateWords[sel.value] || gateWords.en; const detail = "Cloudflare verification failed (" + value + ")."; status.textContent = detail + " " + w[2] + (/^(300|600)/.test(value) ? " " + w[5] : ""); console.warn("[Turnstile] Verification failed:", code); } retry.hidden = false; }
 function startCheck() {
  const attempt = ++generation;
- started = true; failed = false; retry.hidden = true; gateText();
+ started = true; failed = false; retryableErrors = 0; retry.hidden = true; gateText();
  if (widget !== undefined) { window.turnstile.remove(widget); widget = undefined; }
  function render() {
   if (attempt !== generation) return;
   widget = window.turnstile.render("#turnstileWidget", {
-   sitekey: "0x4AAAAAAGZ7kCrFLC0S-c2n", action:"support_entry", language:({en:"en",ru:"ru",uk:"uk",kk:"en",zh:"zh",hy:"en"}[sel.value]||"en"),
+   sitekey: "0x4AAAAAAGZ7kCrFLC0S-c2n", action:"support_entry", language:({en:"en",ru:"ru",uk:"uk",kk:"en",zh:"zh",hy:"en"}[sel.value]||"en"), retry:"auto", "retry-interval":8000,
    callback: async token => {
     try {
      const result = await fetch(base + "/browser-check", {method:"POST",headers:{"Content-Type":"text/plain"},body:token,credentials:"omit",redirect:"error"});
@@ -43,7 +43,18 @@ function startCheck() {
      }
     } catch { if (attempt === generation) showError(); }
    },
-   "error-callback": () => { if (attempt === generation) showError(); },
+   "error-callback": code => {
+    if (attempt !== generation) return true;
+    const value = String(code);
+    const canRetry = /^(200500|300[0-9]+|600[0-9]+|110600|110620)$/.test(value);
+    if (canRetry && ++retryableErrors <= 2) {
+     status.textContent = (gateWords[sel.value] || gateWords.en)[4];
+     console.warn("[Turnstile] Retryable error; allowing automatic retry:", code, "attempt", retryableErrors);
+     return false;
+    }
+    showError(code);
+    return true;
+   },
    "expired-callback": () => { if (attempt === generation && !gate.hidden) showError(); }
   });
  }
@@ -51,7 +62,7 @@ function startCheck() {
  document.getElementById("turnstileLoader")?.remove();
  const script = document.createElement("script");
  script.id = "turnstileLoader"; script.src = "https://challenges.cloudflare.com/turnstile/v0/api.js?render=explicit";
- script.onload = render; script.onerror = showError; document.head.appendChild(script);
+ script.onload = render; script.onerror = () => { if (attempt === generation) showError("script_load_failed"); }; document.head.appendChild(script);
 }
 async function browserTicket() {
  if (grant && validUntil > Date.now() + 5000) return grant;

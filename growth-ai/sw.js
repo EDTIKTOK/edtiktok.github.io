@@ -1,5 +1,5 @@
 "use strict";
-const CACHE="ed-tiktok-pwa-shell-v2";
+const CACHE="ed-tiktok-pwa-shell-v4";
 const SHELL=[
   "./app.html",
   "./upload-support.js",
@@ -24,7 +24,7 @@ self.addEventListener("fetch",event=>{
   const request=event.request,url=new URL(request.url);
   if(request.method!=="GET"||url.origin!==self.location.origin||url.pathname.includes("/browser-check")||url.pathname.includes("/support-message")||url.pathname.includes("/upload"))return;
   if(request.mode==="navigate"){
-    event.respondWith(fetch(request).then(response=>{
+    event.respondWith(fetch(request,{cache:"no-store"}).then(response=>{
       if(response.ok){const clone=response.clone();caches.open(CACHE).then(cache=>cache.put("./app.html",clone))}
       return response;
     }).catch(()=>caches.match("./app.html")));

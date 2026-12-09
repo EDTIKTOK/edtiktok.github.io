@@ -11,8 +11,36 @@ hy:["Տեղադրել հավելվածը","iPhone-ում բացեք կայքը S
 };
 function strings(){return copy[(lang&&lang.value)||"en"]||copy.en}
 button.textContent=strings()[0];if(lang)lang.addEventListener("change",()=>button.textContent=strings()[0]);
-window.addEventListener("beforeinstallprompt",e=>{e.preventDefault();installEvent=e});
-button.addEventListener("click",async()=>{if(installEvent){installEvent.prompt();try{await installEvent.userChoice}catch{}installEvent=null;return}help.hidden=!help.hidden;help.textContent=strings()[1]});
-window.addEventListener("appinstalled",()=>{button.hidden=true;help.hidden=true});
-if("serviceWorker"in navigator)window.addEventListener("load",()=>navigator.serviceWorker.register("./sw.js",{scope:"./"}).catch(()=>{}));
+window.addEventListener("beforeinstallprompt",e=>{
+  e.preventDefault();
+  installEvent=e;
+  button.hidden=false;
+  help.hidden=true;
+});
+button.addEventListener("click",async()=>{
+  const promptEvent=installEvent;
+  if(promptEvent){
+    installEvent=null;
+    button.disabled=true;
+    try{
+      await promptEvent.prompt();
+      const choice=await promptEvent.userChoice;
+      if(choice.outcome==="accepted") help.hidden=true;
+    }catch(error){
+      console.error("PWA installation prompt failed:",error);
+    }finally{
+      button.disabled=false;
+      button.hidden=true;
+    }
+    return;
+  }
+  help.hidden=!help.hidden;
+  help.textContent=strings()[1];
+});
+window.addEventListener("appinstalled",()=>{
+  installEvent=null;
+  button.hidden=true;
+  help.hidden=true;
+});
+if("serviceWorker"in navigator)window.addEventListener("load",()=>navigator.serviceWorker.register("./sw.js",{scope:"./",updateViaCache:"none"}).catch(error=>console.error("Service worker registration failed:",error)));
 })();
