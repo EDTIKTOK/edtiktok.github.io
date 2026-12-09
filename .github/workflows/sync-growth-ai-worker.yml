@@ -49,6 +49,10 @@ jobs:
         run: |
           set -euo pipefail
           cp growth-ai/app.html worker-repo/app.html
+          cp growth-ai/site.webmanifest worker-repo/site.webmanifest
+          cp growth-ai/pwa.js worker-repo/pwa.js
+          cp growth-ai/sw.js worker-repo/sw.js
+          cp growth-ai/favicon.png worker-repo/favicon.png
           cp growth-ai/upload-support.js worker-repo/upload-support.js
           cp growth-ai/privacy.html worker-repo/privacy.html
           cp growth-ai/terms.html worker-repo/terms.html
@@ -60,7 +64,7 @@ jobs:
           cd worker-repo
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add app.html upload-support.js privacy.html terms.html app-i18n.js upload-status-i18n.js favicon.png site.webmanifest
+          git add app.html upload-support.js privacy.html terms.html app-i18n.js upload-status-i18n.js favicon.png site.webmanifest pwa.js sw.js
           if git diff --cached --quiet; then
             echo "No website changes to sync."
             exit 0
