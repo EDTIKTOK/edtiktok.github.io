@@ -27,7 +27,7 @@ function startCheck() {
  function render() {
   if (attempt !== generation) return;
   widget = window.turnstile.render("#turnstileWidget", {
-   sitekey: "0x4AAAAAAGZ7kCrFLC0S-c2n", action:"support_entry", language:"auto",
+   sitekey: "0x4AAAAAAGZ7kCrFLC0S-c2n", action:"support_entry", language:({en:"en",ru:"ru",uk:"uk",kk:"en",zh:"zh",hy:"en"}[sel.value]||"en"),
    callback: async token => {
     try {
      const result = await fetch(base + "/browser-check", {method:"POST",headers:{"Content-Type":"text/plain"},body:token,credentials:"omit",redirect:"error"});
@@ -59,7 +59,7 @@ async function browserTicket() {
  if (gate.hidden || !started) { gate.hidden = false; panel.hidden = true; startCheck(); }
  return ready;
 }
-retry.addEventListener("click", startCheck); sel.addEventListener("change", gateText);
+retry.addEventListener("click", startCheck); sel.addEventListener("change", startCheck);
 startCheck();
 
 const words={"en":["Attach a file (1 KB to 10 GB)","Files are stored on secure servers. Support receives a private link valid for 1 day. Do not upload dangerous files."],"ru":["Прикрепить файл (от 1 КБ до 10 ГБ)","Файлы хранятся на защищённых серверах. Поддержка получает закрытую ссылку на 1 день. Не загружайте опасные файлы."],"uk":["Прикріпити файл (від 1 КБ до 10 ГБ)","Файли зберігаються на захищених серверах. Підтримка отримує приватне посилання на 1 день. Не завантажуйте небезпечні файли."],"kk":["Файл тіркеу (1 КБ-тан 10 ГБ-қа дейін)","Файлдар қорғалған серверлерде сақталады. Қолдау қызметі 1 күнге жарамды жеке сілтеме алады. Қауіпті файлдарды жүктемеңіз."],"zh":["添加附件（1 KB 至 10 GB）","文件存储在安全服务器上。支持团队收到有效期为 1 天的私密链接。请勿上传危险文件。"],"hy":["Կցել ֆայլ (1 ԿԲ-ից մինչև 10 ԳԲ)","Ֆայլերը պահվում են պաշտպանված սերվերներում։ Աջակցությունը ստանում է 1 օր վավեր մասնավոր հղում։ Մի վերբեռնեք վտանգավոր ֆայլեր։"]};const sentMessages = {
