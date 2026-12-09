@@ -1,0 +1,12 @@
+{
+  "name": "ED TikTok USA Support",
+  "short_name": "ED TikTok",
+  "description": "ED TikTok USA technical support",
+  "start_url": "./app.html",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "any",
+  "theme_color": "#0b1220",
+  "background_color": "#0b1220",
+  "icons": [{"src":"favicon.png?v=edtiktok-20261209","sizes":"512x512","type":"image/png","purpose":"any"}]
+}
