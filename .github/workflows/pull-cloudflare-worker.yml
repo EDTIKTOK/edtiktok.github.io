@@ -47,6 +47,7 @@ jobs:
             privacy.html
             privacy-i18n.js
             terms.html
+            terms-i18n.js
             app-i18n.js
             upload-support.js
             upload-status-i18n.js
