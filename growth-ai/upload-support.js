@@ -152,9 +152,10 @@ async function browserTicket() {
  if (gate.hidden || !started) { gate.hidden = false; panel.hidden = true; startCheck(); }
  return ready;
 }
-gate.hidden = true;
-panel.hidden = false;
+gate.hidden = false;
+panel.hidden = true;
 retry.addEventListener("click", startCheck);
+startCheck();
 sel.addEventListener("change", () => { if (started && !gate.hidden) startCheck(); });
 
 const words={"en":["Attach a file (1 KB to 10 GB)","Files are stored on secure servers. Support receives a private link valid for 1 day. Do not upload dangerous files."],"ru":["Прикрепить файл (от 1 КБ до 10 ГБ)","Файлы хранятся на защищённых серверах. Поддержка получает закрытую ссылку на 1 день. Не загружайте опасные файлы."],"uk":["Прикріпити файл (від 1 КБ до 10 ГБ)","Файли зберігаються на захищених серверах. Підтримка отримує приватне посилання на 1 день. Не завантажуйте небезпечні файли."],"kk":["Файл тіркеу (1 КБ-тан 10 ГБ-қа дейін)","Файлдар қорғалған серверлерде сақталады. Қолдау қызметі 1 күнге жарамды жеке сілтеме алады. Қауіпті файлдарды жүктемеңіз."],"zh":["添加附件（1 KB 至 10 GB）","文件存储在安全服务器上。支持团队收到有效期为 1 天的私密链接。请勿上传危险文件。"],"hy":["Կցել ֆայլ (1 ԿԲ-ից մինչև 10 ԳԲ)","Ֆայլերը պահվում են պաշտպանված սերվերներում։ Աջակցությունը ստանում է 1 օր վավեր մասնավոր հղում։ Մի վերբեռնեք վտանգավոր ֆայլեր։"]};const sentMessages = {
