@@ -1,0 +1,73 @@
+name: Pull Cloudflare Worker source into GitHub Pages mirror
+
+on:
+  schedule:
+    - cron: "*/5 * * * *"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: pull-cloudflare-worker-mirror
+  cancel-in-progress: false
+
+jobs:
+  mirror:
+    name: Pull canonical Worker website files
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out GitHub Pages mirror
+        uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+        with:
+          persist-credentials: true
+
+      - name: Check out Cloudflare Worker source
+        uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+        with:
+          repository: EDTIKTOK/growth-ai
+          ref: main
+          token: ${{ secrets.GROWTH_AI_REPO_TOKEN }}
+          path: worker-source
+          persist-credentials: false
+
+      - name: Pull canonical files into Pages mirror
+        shell: bash
+        run: |
+          set -euo pipefail
+          files=(
+            app.html
+            index.html
+            privacy.html
+            privacy-i18n.js
+            terms.html
+            app-i18n.js
+            upload-support.js
+            upload-status-i18n.js
+            ai-chat.js
+            pwa.js
+            sw.js
+            site.webmanifest
+            favicon.ico
+            favicon.png
+            favicon-32x32.png
+            android-chrome-192x192.png
+            android-chrome-512x512.png
+            apple-touch-icon.png
+            tiktokH9HWdipHuWSvwLlR60mDNocijr4fn22y.txt
+          )
+          mkdir -p growth-ai
+          for file in "${files[@]}"; do
+            test -f "worker-source/$file" || { echo "::error::Missing canonical Worker file: $file"; exit 1; }
+            cp -- "worker-source/$file" "growth-ai/$file"
+          done
+
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add growth-ai/
+          if git diff --cached --quiet; then
+            echo "GitHub Pages mirror is already current."
+            exit 0
+          fi
+          git commit -m "Mirror canonical Cloudflare Worker website"
+          git push origin HEAD:main
