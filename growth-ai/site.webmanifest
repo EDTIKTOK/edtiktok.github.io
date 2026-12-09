@@ -8,5 +8,31 @@
   "orientation": "any",
   "theme_color": "#0b1220",
   "background_color": "#0b1220",
-  "icons": [{"src":"favicon.png?v=edtiktok-20261209","sizes":"512x512","type":"image/png","purpose":"any"}]
+  "icons": [
+    {
+      "src": "./favicon-32x32.png?v=edtiktok-icons-20261209",
+      "sizes": "32x32",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "./android-chrome-192x192.png?v=edtiktok-icons-20261209",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "./android-chrome-512x512.png?v=edtiktok-icons-20261209",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "./apple-touch-icon.png?v=edtiktok-icons-20261209",
+      "sizes": "180x180",
+      "type": "image/png",
+      "purpose": "any"
+    }
+  ],
+  "prefer_related_applications": false
 }
