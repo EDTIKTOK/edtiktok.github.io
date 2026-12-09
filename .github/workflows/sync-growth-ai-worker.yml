@@ -6,8 +6,7 @@ on:
       - main
     paths:
       - "growth-ai/**"
-      - "favicon.png"
-      - "site.webmanifest"
+      - ".github/workflows/sync-growth-ai-worker.yml"
   workflow_dispatch:
 
 permissions:
@@ -48,23 +47,14 @@ jobs:
         shell: bash
         run: |
           set -euo pipefail
-          cp growth-ai/app.html worker-repo/app.html
-          cp growth-ai/index.html worker-repo/index.html
-          cp growth-ai/site.webmanifest worker-repo/site.webmanifest
-          cp growth-ai/pwa.js worker-repo/pwa.js
-          cp growth-ai/sw.js worker-repo/sw.js
-          cp growth-ai/favicon.png worker-repo/favicon.png
-          cp growth-ai/upload-support.js worker-repo/upload-support.js
-          cp growth-ai/privacy.html worker-repo/privacy.html
-          cp growth-ai/terms.html worker-repo/terms.html
-          cp growth-ai/app-i18n.js worker-repo/app-i18n.js
-          cp growth-ai/upload-status-i18n.js worker-repo/upload-status-i18n.js
-          cp growth-ai/privacy-i18n.js worker-repo/privacy-i18n.js
+          while IFS= read -r -d '' source_file; do
+            cp -- "$source_file" "worker-repo/$(basename "$source_file")"
+          done < <(find growth-ai -maxdepth 1 -type f -print0 | sort -z)
 
           cd worker-repo
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add app.html index.html upload-support.js privacy.html privacy-i18n.js terms.html app-i18n.js upload-status-i18n.js favicon.png site.webmanifest pwa.js sw.js
+          git add -A -- .
           if git diff --cached --quiet; then
             echo "No website changes to sync."
             exit 0
