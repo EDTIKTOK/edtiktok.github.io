@@ -59,10 +59,18 @@ function startCheck() {
   });
  }
  if (window.turnstile) { render(); return; }
- document.getElementById("turnstileLoader")?.remove();
- const script = document.createElement("script");
- script.id = "turnstileLoader"; script.src = "https://challenges.cloudflare.com/turnstile/v0/api.js?render=explicit";
- script.onload = render; script.onerror = () => { if (attempt === generation) showError("script_load_failed"); }; document.head.appendChild(script);
+ const loadTurnstile = (retryNo = 0) => {
+  if (attempt !== generation || window.turnstile) { if (attempt === generation && window.turnstile) render(); return; }
+  const script = document.createElement("script");
+  script.src = "https://challenges.cloudflare.com/turnstile/v0/api.js?render=explicit";
+  script.async = true; script.defer = true; script.dataset.turnstileAttempt = String(retryNo + 1);
+  let settled = false;
+  const timer = setTimeout(() => { if (settled || attempt !== generation) return; settled = true; script.remove(); if (retryNo < 2) loadTurnstile(retryNo + 1); else showError("script_load_timeout"); }, 12000);
+  script.onload = () => { if (settled) return; settled = true; clearTimeout(timer); if (attempt !== generation) return; if (window.turnstile) render(); else if (retryNo < 2) loadTurnstile(retryNo + 1); else showError("turnstile_api_missing"); };
+  script.onerror = () => { if (settled) return; settled = true; clearTimeout(timer); script.remove(); if (attempt === generation) { if (retryNo < 2) loadTurnstile(retryNo + 1); else showError("script_load_failed"); } };
+  document.head.appendChild(script);
+ };
+ loadTurnstile();
 }
 async function browserTicket() {
  if (grant && validUntil > Date.now() + 5000) return grant;
