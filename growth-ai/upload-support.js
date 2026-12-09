@@ -1,4 +1,26 @@
-(()=>{const f=document.getElementById("supportMessageForm"),b=document.getElementById("supportSubmit"),s=document.getElementById("supportMessageStatus"),i=document.getElementById("supportFile"),label=document.getElementById("supportFileLabel"),notice=document.getElementById("supportFileNotice"),progress=document.getElementById("supportFileProgress"),sel=document.getElementById("supportLanguage"),base="https://growth-ai.edtiktok.workers.dev";if(!f||!b||!s||!i)return;
+(()=>{
+function cleanupLegacyPwa() {
+ const scopePath = location.pathname.startsWith("/growth-ai/") ? "/growth-ai/" : "/";
+ const expectedScope = new URL(scopePath, location.origin).href;
+ if ("serviceWorker" in navigator) {
+  navigator.serviceWorker.getRegistrations()
+   .then(registrations => Promise.all(
+    registrations.filter(registration => registration.scope === expectedScope)
+     .map(registration => registration.unregister())
+   ))
+   .catch(() => {});
+ }
+ if ("caches" in window) {
+  caches.keys()
+   .then(keys => Promise.all(
+    keys.filter(key => key.startsWith("ed-tiktok-pwa-shell-"))
+     .map(key => caches.delete(key))
+   ))
+   .catch(() => {});
+ }
+}
+cleanupLegacyPwa();
+const f=document.getElementById("supportMessageForm"),b=document.getElementById("supportSubmit"),s=document.getElementById("supportMessageStatus"),i=document.getElementById("supportFile"),label=document.getElementById("supportFileLabel"),notice=document.getElementById("supportFileNotice"),progress=document.getElementById("supportFileProgress"),sel=document.getElementById("supportLanguage"),base="https://growth-ai.edtiktok.workers.dev";if(!f||!b||!s||!i)return;
 
 const gate = document.getElementById("browserCheck");
 const panel = document.getElementById("technicalSupport");
