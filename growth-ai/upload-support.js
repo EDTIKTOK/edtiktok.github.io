@@ -15,62 +15,114 @@ const gateWords = {
 };
 let counted = false;
 let grant = "", validUntil = 0, widget, failed = false, started = false, generation = 0, retryableErrors = 0;
+let turnstileLoadPromise;
+function loadTurnstileOnce() {
+ if (window.turnstile) return Promise.resolve();
+ if (turnstileLoadPromise) return turnstileLoadPromise;
+ turnstileLoadPromise = new Promise((resolve, reject) => {
+  const script = document.createElement("script");
+  script.id = "turnstileLoader";
+  script.src = "https://challenges.cloudflare.com/turnstile/v0/api.js?render=explicit";
+  script.async = true; script.defer = true;
+  let settled = false;
+  const finish = error => {
+   if (settled) return;
+   settled = true;
+   clearTimeout(timer);
+   if (error) { script.remove(); reject(error); return; }
+   if (window.turnstile) resolve();
+   else { script.remove(); reject(Error("turnstile_api_missing")); }
+  };
+  const timer = setTimeout(() => finish(Error("script_load_timeout")), 12000);
+  script.addEventListener("load", () => finish(), { once: true });
+  script.addEventListener("error", () => finish(Error("script_load_failed")), { once: true });
+  document.head.appendChild(script);
+ }).finally(() => { turnstileLoadPromise = null; });
+ return turnstileLoadPromise;
+}
 function gateText() {
  const w = gateWords[sel.value] || gateWords.en;
  title.textContent = w[0]; status.textContent = w[failed ? 2 : 1]; retry.textContent = w[3];
 }
-function showError(code) { failed = true; gateText(); if (code !== undefined && code !== null) { const value = String(code).slice(0,32); const w = gateWords[sel.value] || gateWords.en; const detail = "Cloudflare verification failed (" + value + ")."; status.textContent = detail + " " + w[2] + (/^(300|600)/.test(value) ? " " + w[5] : ""); console.warn("[Turnstile] Verification failed:", code); } retry.hidden = false; }
+function showError(code) {
+ failed = true; gateText();
+ if (code !== undefined && code !== null) {
+  const value = String(code).slice(0,32);
+  const w = gateWords[sel.value] || gateWords.en;
+  const detail = "Cloudflare verification failed (" + value + ").";
+  status.textContent = detail + " " + w[2] + (/^(300|600)/.test(value) ? " " + w[5] : "");
+  console.warn("[Turnstile] Verification failed:", code);
+ }
+ retry.hidden = false;
+}
 function startCheck() {
  const attempt = ++generation;
  started = true; failed = false; retryableErrors = 0; retry.hidden = true; gateText();
- if (widget !== undefined) { window.turnstile.remove(widget); widget = undefined; }
+ if (widget !== undefined) {
+  try { window.turnstile?.remove(widget); } catch (error) { console.warn("[Turnstile] Widget cleanup failed:", error); }
+  widget = undefined;
+ }
  function render() {
   if (attempt !== generation) return;
-  widget = window.turnstile.render("#turnstileWidget", {
-   sitekey: "0x4AAAAAAGZ7kCrFLC0S-c2n", action:"support_entry", language:({en:"en",ru:"ru",uk:"uk",kk:"en",zh:"zh",hy:"en"}[sel.value]||"en"), retry:"auto", "retry-interval":8000,
-   callback: async token => {
-    try {
-     const result = await fetch(base + "/browser-check", {method:"POST",headers:{"Content-Type":"text/plain"},body:token,credentials:"omit",redirect:"error"});
-     if (!result.ok) throw Error();
-     const data = await result.json();
-     if (attempt !== generation || !data.ticket) return;
-     grant = data.ticket; validUntil = data.expires;
-     gate.hidden = true; panel.hidden = false;
-     window.dispatchEvent(new Event("support-verified"));
-     if (!counted && !navigator.globalPrivacyControl && navigator.doNotTrack !== "1" && window.doNotTrack !== "1") {
-      counted = true;
-      fetch(base + "/site-event", {method:"POST",headers:{"Content-Type":"text/plain","X-Browser-Ticket":grant},body:JSON.stringify({event:"page_open"}),credentials:"omit",redirect:"error"}).catch(()=>{});
+  if (!window.turnstile) { showError("turnstile_api_missing"); return; }
+  try {
+   widget = window.turnstile.render("#turnstileWidget", {
+    sitekey: "0x4AAAAAAGZ7kCrFLC0S-c2n", action:"support_entry", language:({en:"en",ru:"ru",uk:"uk",kk:"en",zh:"zh",hy:"en"}[sel.value]||"en"), retry:"auto", "retry-interval":8000,
+    callback: async token => {
+     try {
+      const result = await fetch(base + "/browser-check", {method:"POST",headers:{"Content-Type":"text/plain"},body:token,credentials:"omit",redirect:"error"});
+      if (!result.ok) throw Error();
+      const data = await result.json();
+      if (attempt !== generation || !data.ticket) return;
+      grant = data.ticket; validUntil = data.expires;
+      gate.hidden = true; panel.hidden = false;
+      window.dispatchEvent(new Event("support-verified"));
+      if (!counted && !navigator.globalPrivacyControl && navigator.doNotTrack !== "1" && window.doNotTrack !== "1") {
+       counted = true;
+       fetch(base + "/site-event", {method:"POST",headers:{"Content-Type":"text/plain","X-Browser-Ticket":grant},body:JSON.stringify({event:"page_open"}),credentials:"omit",redirect:"error"}).catch(()=>{});
+      }
+     } catch { if (attempt === generation) showError("browser_ticket_rejected"); }
+    },
+    "error-callback": code => {
+     if (attempt !== generation) return true;
+     const value = String(code);
+     const canRetry = /^(200500|300[0-9]+|600[0-9]+|110600|110620)$/.test(value);
+     if (canRetry && ++retryableErrors <= 2) {
+      status.textContent = (gateWords[sel.value] || gateWords.en)[4];
+      console.warn("[Turnstile] Retryable error; allowing automatic retry:", code, "attempt", retryableErrors);
+      return false;
      }
-    } catch { if (attempt === generation) showError(); }
-   },
-   "error-callback": code => {
-    if (attempt !== generation) return true;
-    const value = String(code);
-    const canRetry = /^(200500|300[0-9]+|600[0-9]+|110600|110620)$/.test(value);
-    if (canRetry && ++retryableErrors <= 2) {
-     status.textContent = (gateWords[sel.value] || gateWords.en)[4];
-     console.warn("[Turnstile] Retryable error; allowing automatic retry:", code, "attempt", retryableErrors);
-     return false;
-    }
-    showError(code);
-    return true;
-   },
-   "expired-callback": () => { if (attempt === generation && !gate.hidden) showError(); }
-  });
+     showError(code);
+     return true;
+    },
+    "expired-callback": () => { if (attempt === generation && !gate.hidden) showError("turnstile_token_expired"); }
+   });
+  } catch (error) {
+   console.error("[Turnstile] Widget initialization failed:", error);
+   showError("turnstile_render_failed");
+  }
  }
  if (window.turnstile) { render(); return; }
- const loadTurnstile = (retryNo = 0) => {
-  if (attempt !== generation || window.turnstile) { if (attempt === generation && window.turnstile) render(); return; }
-  const script = document.createElement("script");
-  script.src = "https://challenges.cloudflare.com/turnstile/v0/api.js?render=explicit";
-  script.async = true; script.defer = true; script.dataset.turnstileAttempt = String(retryNo + 1);
-  let settled = false;
-  const timer = setTimeout(() => { if (settled || attempt !== generation) return; settled = true; script.remove(); if (retryNo < 2) loadTurnstile(retryNo + 1); else showError("script_load_timeout"); }, 12000);
-  script.onload = () => { if (settled) return; settled = true; clearTimeout(timer); if (attempt !== generation) return; if (window.turnstile) render(); else if (retryNo < 2) loadTurnstile(retryNo + 1); else showError("turnstile_api_missing"); };
-  script.onerror = () => { if (settled) return; settled = true; clearTimeout(timer); script.remove(); if (attempt === generation) { if (retryNo < 2) loadTurnstile(retryNo + 1); else showError("script_load_failed"); } };
-  document.head.appendChild(script);
+ const loadAndRender = async () => {
+  let lastError = "script_load_failed";
+  for (let retryNo = 0; retryNo < 3; retryNo++) {
+   try {
+    await loadTurnstileOnce();
+    if (attempt !== generation) return;
+    render();
+    return;
+   } catch (error) {
+    if (attempt !== generation) return;
+    lastError = String(error?.message || "script_load_failed");
+    if (retryNo < 2) {
+     status.textContent = (gateWords[sel.value] || gateWords.en)[4];
+     await new Promise(resolve => setTimeout(resolve, 500 * (retryNo + 1)));
+    }
+   }
+  }
+  if (attempt === generation) showError(lastError);
  };
- loadTurnstile();
+ void loadAndRender();
 }
 async function browserTicket() {
  if (grant && validUntil > Date.now() + 5000) return grant;
