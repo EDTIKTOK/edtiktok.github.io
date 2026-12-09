@@ -1,15 +1,14 @@
 {
   "name": "ED TikTok USA",
   "short_name": "ED TikTok",
-  "start_url": "/growth-ai/app.html",
-  "scope": "/",
+  "start_url": "./",
+  "scope": "./",
   "display": "standalone",
-  "orientation": "any",
   "theme_color": "#0b1220",
   "background_color": "#0b1220",
   "icons": [
     {
-      "src": "/favicon.png?v=edtiktok-20261209",
+      "src": "favicon.png?v=edtiktok-20261209",
       "sizes": "512x512",
       "type": "image/png",
       "purpose": "any"
