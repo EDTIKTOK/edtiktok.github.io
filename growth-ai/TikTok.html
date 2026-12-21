@@ -1,36 +1,32 @@
 <!doctype html>
 <html lang="en">
 <head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1">
-<meta name="color-scheme" content="dark">
-<title>ED TikTok — LIVE Gift Overlay</title>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>ED TikTok LIVE — Full Overlay</title>
 <style>
-*{box-sizing:border-box}html,body{margin:0;width:100%;height:100%;overflow:hidden;background:transparent;font-family:system-ui,-apple-system,Segoe UI,sans-serif}
-#stage{position:fixed;inset:0;display:grid;place-items:center;pointer-events:none}
-#gift{position:relative;min-width:min(680px,90vw);padding:34px 46px;text-align:center;opacity:0;transform:translateY(30px) scale(.82);filter:drop-shadow(0 0 24px #ff9d00);transition:opacity .35s,transform .55s cubic-bezier(.2,.9,.2,1)}
-#gift.show{opacity:1;transform:translateY(0) scale(1)}
-#flare{position:absolute;inset:-30px;border-radius:28px;background:radial-gradient(ellipse at center,rgba(255,150,0,.30),rgba(255,40,0,.10) 48%,transparent 72%);z-index:-1;animation:pulse 1s ease-in-out infinite alternate}
-.kicker{font-weight:900;letter-spacing:.35em;font-size:clamp(12px,2vw,18px);color:#fff1b3;text-shadow:0 0 14px #ff8c00}
-#name{margin:10px 0 2px;font-size:clamp(34px,7vw,76px);font-weight:1000;line-height:1.05;color:#fff7d6;text-transform:uppercase;text-shadow:0 3px 0 #9a4300,0 0 12px #ffb000,0 0 32px #ff4d00;overflow-wrap:anywhere}
-#giftname{font-size:clamp(20px,3.5vw,34px);font-weight:900;color:#ffd34e;text-shadow:0 0 16px #ff6a00}
-#count{font-size:clamp(15px,2.2vw,22px);font-weight:800;color:#fff;margin-top:8px}
-.spark{position:absolute;width:7px;height:7px;border-radius:50%;background:#fff4a8;box-shadow:0 0 18px 6px #ff8a00;animation:fly 1.2s ease-out forwards}
-@keyframes pulse{to{transform:scale(1.12);opacity:.65}}@keyframes fly{from{transform:translate(0,0) scale(.5);opacity:1}to{transform:translate(var(--x),var(--y)) scale(0);opacity:0}}
-#test{position:fixed;right:14px;bottom:14px;pointer-events:auto;border:1px solid #e9b94e;border-radius:10px;padding:9px 13px;background:#16121a;color:#ffe7a3;font-weight:700;opacity:.22;cursor:pointer}#test:hover{opacity:1}
-</style>
-</head>
+*{box-sizing:border-box}html,body{margin:0;width:100%;height:100%;overflow:hidden;background:transparent;font-family:Arial,system-ui,sans-serif;color:white}
+#root{position:fixed;inset:0;pointer-events:none}.event{position:absolute;left:50%;top:42%;width:min(760px,92vw);padding:30px 36px;text-align:center;opacity:0;transform:translate(-50%,35px) scale(.78);transition:opacity .35s,transform .55s cubic-bezier(.2,.9,.2,1);filter:drop-shadow(0 0 22px var(--glow,#ff9d00))}
+.event.show{opacity:1;transform:translate(-50%,0) scale(1)}.halo{position:absolute;z-index:-1;inset:-40px;border-radius:50%;background:radial-gradient(ellipse, color-mix(in srgb,var(--glow) 38%,transparent),transparent 70%);animation:pulse 1s infinite alternate}
+.brand{font-size:clamp(12px,2vw,18px);letter-spacing:.32em;font-weight:900;color:#fff0b5;text-shadow:0 0 14px var(--glow)}
+#headline{font-size:clamp(34px,7vw,78px);font-weight:1000;line-height:1.05;margin:12px 0 5px;text-transform:uppercase;overflow-wrap:anywhere;color:#fff8dc;text-shadow:0 3px 0 #713500,0 0 15px var(--glow),0 0 38px var(--glow)}
+#detail{font-size:clamp(19px,3.5vw,34px);font-weight:900;color:#ffe18a;text-shadow:0 0 15px var(--glow)}#extra{margin-top:9px;font-size:clamp(14px,2vw,22px);font-weight:800}
+#likes{position:absolute;left:24px;bottom:24px;padding:12px 18px;border:1px solid #ff7ab8;border-radius:16px;background:#180c1dcc;box-shadow:0 0 24px #f04b9b66;font-weight:900;font-size:clamp(15px,2vw,23px);opacity:.9}
+#testpanel{position:fixed;right:12px;bottom:12px;display:flex;gap:6px;flex-wrap:wrap;justify-content:flex-end;max-width:360px;pointer-events:auto;opacity:.18;transition:opacity .2s}#testpanel:hover{opacity:1}
+button{border:1px solid #e7bd59;border-radius:9px;padding:8px 11px;background:#17121d;color:#ffe7a3;font-weight:800;cursor:pointer}
+.spark{position:absolute;width:7px;height:7px;border-radius:50%;background:#fff8d0;box-shadow:0 0 17px 6px var(--glow);animation:fly 1.2s ease-out forwards}
+@keyframes pulse{to{transform:scale(1.15);opacity:.55}}@keyframes fly{to{transform:translate(var(--x),var(--y)) scale(0);opacity:0}}
+</style></head>
 <body>
-<div id="stage" aria-live="polite"><div id="gift"><div id="flare"></div><div class="kicker">✦ ED TIKTOK LIVE ✦</div><div id="name">VIEWER</div><div id="giftname">MEGA GIFT</div><div id="count">THANK YOU!</div></div></div>
-<button id="test" type="button">TEST ANIMATION</button>
+<div id="root"><div id="event" class="event" style="--glow:#ff9d00"><div class="halo"></div><div class="brand">✦ ED TIKTOK LIVE ✦</div><div id="headline">WELCOME</div><div id="detail">LET'S GO!</div><div id="extra"></div></div><div id="likes">♥ LIKES <span id="likecount">0</span></div></div>
+<div id="testpanel"><button data-kind="gift">🎁 Gift</button><button data-kind="like">♥ Likes</button><button data-kind="follow">＋ Follow</button><button data-kind="share">↗ Share</button><button data-kind="join">★ Join</button></div>
 <script>
-(()=>{const gift=document.getElementById('gift'),name=document.getElementById('name'),giftname=document.getElementById('giftname'),count=document.getElementById('count');let hideTimer;
-function spark(){const s=document.createElement('i');s.className='spark';s.style.left=(20+Math.random()*60)+'%';s.style.top=(35+Math.random()*35)+'%';s.style.setProperty('--x',(Math.random()*360-180)+'px');s.style.setProperty('--y',(Math.random()*-260-40)+'px');gift.appendChild(s);setTimeout(()=>s.remove(),1300)}
-function show(data={}){name.textContent=String(data.nickname||data.username||data.name||'VIEWER').slice(0,48);giftname.textContent=String(data.giftName||data.gift||'MEGA GIFT').slice(0,48);count.textContent=data.repeatCount?'× '+data.repeatCount+'  •  THANK YOU!':'THANK YOU!';gift.classList.remove('show');void gift.offsetWidth;gift.classList.add('show');for(let i=0;i<18;i++)setTimeout(spark,i*35);clearTimeout(hideTimer);hideTimer=setTimeout(()=>gift.classList.remove('show'),6500)}
-document.getElementById('test').addEventListener('click',()=>show({nickname:'YOUR VIEWER',giftName:'MEGA GIFT',repeatCount:3}));
-window.addEventListener('message',e=>{if(e.data&&e.data.type==='ed-tiktok-gift'&&typeof e.data==='object')show(e.data)});
-window.addEventListener('ed-tiktok-gift',e=>show(e.detail||{}));
+(()=>{const el=document.getElementById('event'),headline=document.getElementById('headline'),detail=document.getElementById('detail'),extra=document.getElementById('extra'),likecount=document.getElementById('likecount');let timer=0,totalLikes=0;
+const styles={gift:['#ff9d00','🎁 GIFT RECEIVED'],follow:['#27d7ff','NEW FOLLOWER'],share:['#bd75ff','LIVE SHARED'],join:['#39e6a2','WELCOME TO LIVE'],like:['#ff4d9b','LIKES']};
+function burst(){for(let i=0;i<22;i++){const s=document.createElement('i');s.className='spark';s.style.left=(15+Math.random()*70)+'%';s.style.top=(35+Math.random()*35)+'%';s.style.setProperty('--glow',getComputedStyle(el).getPropertyValue('--glow'));s.style.setProperty('--x',(Math.random()*440-220)+'px');s.style.setProperty('--y',(-Math.random()*280-30)+'px');el.appendChild(s);setTimeout(()=>s.remove(),1300)}}
+function show(d={}){const kind=String(d.kind||d.type||'gift').toLowerCase();if(kind==='like'||kind==='likes'){const n=Number(d.likeCount||d.count||d.totalLikes||1);totalLikes=Number.isFinite(n)?Math.max(totalLikes,n):totalLikes+1;likecount.textContent=totalLikes.toLocaleString();if(!d.showLikeAlert)return}
+const key=styles[kind]?kind:'gift';el.style.setProperty('--glow',styles[key][0]);headline.textContent=String(d.nickname||d.username||d.name||'VIEWER').slice(0,48);detail.textContent=key==='gift'?String(d.giftName||d.gift||'GIFT').slice(0,48):styles[key][1];let bits=[];if(d.repeatCount)bits.push('× '+d.repeatCount);if(d.count&&key!=='like')bits.push('× '+d.count);if(d.message)bits.push(String(d.message).slice(0,90));extra.textContent=bits.join('  •  ')|| (key==='follow'?'THANK YOU FOR FOLLOWING!':key==='share'?'THANK YOU FOR SHARING!':key==='join'?'WELCOME!':'THANK YOU!');el.classList.remove('show');void el.offsetWidth;el.classList.add('show');burst();clearTimeout(timer);timer=setTimeout(()=>el.classList.remove('show'),6000)}
+window.addEventListener('message',e=>{const d=e.data;if(d&&typeof d==='object'&&(d.type==='ed-tiktok-event'||d.type==='ed-tiktok-gift'||d.kind))show(d.type==='ed-tiktok-gift'?{...d,kind:'gift'}:d)});
+window.addEventListener('ed-tiktok-event',e=>show(e.detail||{}));window.addEventListener('ed-tiktok-gift',e=>show({...e.detail,kind:'gift'}));
+document.querySelectorAll('button[data-kind]').forEach(b=>b.addEventListener('click',()=>show({kind:b.dataset.kind,nickname:'YOUR VIEWER',giftName:'MEGA GIFT',repeatCount:3,count:25})));
 })();
-</script>
-</body>
-</html>
+</script></body></html>
