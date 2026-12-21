@@ -1,0 +1,36 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="color-scheme" content="dark">
+<title>ED TikTok — LIVE Gift Overlay</title>
+<style>
+*{box-sizing:border-box}html,body{margin:0;width:100%;height:100%;overflow:hidden;background:transparent;font-family:system-ui,-apple-system,Segoe UI,sans-serif}
+#stage{position:fixed;inset:0;display:grid;place-items:center;pointer-events:none}
+#gift{position:relative;min-width:min(680px,90vw);padding:34px 46px;text-align:center;opacity:0;transform:translateY(30px) scale(.82);filter:drop-shadow(0 0 24px #ff9d00);transition:opacity .35s,transform .55s cubic-bezier(.2,.9,.2,1)}
+#gift.show{opacity:1;transform:translateY(0) scale(1)}
+#flare{position:absolute;inset:-30px;border-radius:28px;background:radial-gradient(ellipse at center,rgba(255,150,0,.30),rgba(255,40,0,.10) 48%,transparent 72%);z-index:-1;animation:pulse 1s ease-in-out infinite alternate}
+.kicker{font-weight:900;letter-spacing:.35em;font-size:clamp(12px,2vw,18px);color:#fff1b3;text-shadow:0 0 14px #ff8c00}
+#name{margin:10px 0 2px;font-size:clamp(34px,7vw,76px);font-weight:1000;line-height:1.05;color:#fff7d6;text-transform:uppercase;text-shadow:0 3px 0 #9a4300,0 0 12px #ffb000,0 0 32px #ff4d00;overflow-wrap:anywhere}
+#giftname{font-size:clamp(20px,3.5vw,34px);font-weight:900;color:#ffd34e;text-shadow:0 0 16px #ff6a00}
+#count{font-size:clamp(15px,2.2vw,22px);font-weight:800;color:#fff;margin-top:8px}
+.spark{position:absolute;width:7px;height:7px;border-radius:50%;background:#fff4a8;box-shadow:0 0 18px 6px #ff8a00;animation:fly 1.2s ease-out forwards}
+@keyframes pulse{to{transform:scale(1.12);opacity:.65}}@keyframes fly{from{transform:translate(0,0) scale(.5);opacity:1}to{transform:translate(var(--x),var(--y)) scale(0);opacity:0}}
+#test{position:fixed;right:14px;bottom:14px;pointer-events:auto;border:1px solid #e9b94e;border-radius:10px;padding:9px 13px;background:#16121a;color:#ffe7a3;font-weight:700;opacity:.22;cursor:pointer}#test:hover{opacity:1}
+</style>
+</head>
+<body>
+<div id="stage" aria-live="polite"><div id="gift"><div id="flare"></div><div class="kicker">✦ ED TIKTOK LIVE ✦</div><div id="name">VIEWER</div><div id="giftname">MEGA GIFT</div><div id="count">THANK YOU!</div></div></div>
+<button id="test" type="button">TEST ANIMATION</button>
+<script>
+(()=>{const gift=document.getElementById('gift'),name=document.getElementById('name'),giftname=document.getElementById('giftname'),count=document.getElementById('count');let hideTimer;
+function spark(){const s=document.createElement('i');s.className='spark';s.style.left=(20+Math.random()*60)+'%';s.style.top=(35+Math.random()*35)+'%';s.style.setProperty('--x',(Math.random()*360-180)+'px');s.style.setProperty('--y',(Math.random()*-260-40)+'px');gift.appendChild(s);setTimeout(()=>s.remove(),1300)}
+function show(data={}){name.textContent=String(data.nickname||data.username||data.name||'VIEWER').slice(0,48);giftname.textContent=String(data.giftName||data.gift||'MEGA GIFT').slice(0,48);count.textContent=data.repeatCount?'× '+data.repeatCount+'  •  THANK YOU!':'THANK YOU!';gift.classList.remove('show');void gift.offsetWidth;gift.classList.add('show');for(let i=0;i<18;i++)setTimeout(spark,i*35);clearTimeout(hideTimer);hideTimer=setTimeout(()=>gift.classList.remove('show'),6500)}
+document.getElementById('test').addEventListener('click',()=>show({nickname:'YOUR VIEWER',giftName:'MEGA GIFT',repeatCount:3}));
+window.addEventListener('message',e=>{if(e.data&&e.data.type==='ed-tiktok-gift'&&typeof e.data==='object')show(e.data)});
+window.addEventListener('ed-tiktok-gift',e=>show(e.detail||{}));
+})();
+</script>
+</body>
+</html>
