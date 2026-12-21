@@ -25,6 +25,39 @@ const styles={gift:['#ff9d00','🎁 GIFT RECEIVED'],follow:['#27d7ff','NEW FOLLO
 function burst(){for(let i=0;i<22;i++){const s=document.createElement('i');s.className='spark';s.style.left=(15+Math.random()*70)+'%';s.style.top=(35+Math.random()*35)+'%';s.style.setProperty('--glow',getComputedStyle(el).getPropertyValue('--glow'));s.style.setProperty('--x',(Math.random()*440-220)+'px');s.style.setProperty('--y',(-Math.random()*280-30)+'px');el.appendChild(s);setTimeout(()=>s.remove(),1300)}}
 function show(d={}){const kind=String(d.kind||d.type||'gift').toLowerCase();if(kind==='like'||kind==='likes'){const n=Number(d.likeCount||d.count||d.totalLikes||1);totalLikes=Number.isFinite(n)?Math.max(totalLikes,n):totalLikes+1;likecount.textContent=totalLikes.toLocaleString();if(!d.showLikeAlert)return}
 const key=styles[kind]?kind:'gift';el.style.setProperty('--glow',styles[key][0]);headline.textContent=String(d.nickname||d.username||d.name||'VIEWER').slice(0,48);detail.textContent=key==='gift'?String(d.giftName||d.gift||'GIFT').slice(0,48):styles[key][1];let bits=[];if(d.repeatCount)bits.push('× '+d.repeatCount);if(d.count&&key!=='like')bits.push('× '+d.count);if(d.message)bits.push(String(d.message).slice(0,90));extra.textContent=bits.join('  •  ')|| (key==='follow'?'THANK YOU FOR FOLLOWING!':key==='share'?'THANK YOU FOR SHARING!':key==='join'?'WELCOME!':'THANK YOU!');el.classList.remove('show');void el.offsetWidth;el.classList.add('show');burst();clearTimeout(timer);timer=setTimeout(()=>el.classList.remove('show'),6000)}
+// Real TikFinity events arrive through the ED cloud relay.
+const LIVE_ROOM='ed-live-main-2026';
+let liveSocket,liveRetry=0;
+function connectLive(){
+ try{
+  const ws=new WebSocket('wss://growth-ai.edtiktok.workers.dev/tiktok-live/stream?room='+LIVE_ROOM);
+  liveSocket=ws;
+  ws.onopen=()=>{liveRetry=0;console.info('[ED TikTok] Cloud relay connected')};
+  ws.onmessage=e=>{
+   try{
+    const packet=JSON.parse(e.data),raw=packet.data||packet;
+    const d=raw.data&&typeof raw.data==='object'?{...raw,...raw.data}:raw;
+    const event=String(raw.event||raw.type||d.event||d.type||'').toLowerCase();
+    let kind='';
+    if(event.includes('gift'))kind='gift';
+    else if(event.includes('follow'))kind='follow';
+    else if(event.includes('share'))kind='share';
+    else if(event.includes('like'))kind='like';
+    else if(event.includes('member')||event.includes('join'))kind='join';
+    if(!kind)return;
+    show({kind,nickname:d.nickname||d.uniqueId||d.unique_id||d.username||d.user?.nickname||d.user?.uniqueId||'VIEWER',
+      giftName:d.giftName||d.gift_name||d.gift?.name||d.gift||'GIFT',
+      repeatCount:d.repeatCount||d.repeat_count||d.combo||d.count,
+      count:d.count||d.likeCount||d.like_count,
+      likeCount:d.totalLikes||d.total_likes||d.likeCount||d.like_count,
+      message:d.comment||d.message||''});
+   }catch(err){console.warn('[ED TikTok] Invalid relay event',err)}
+  };
+  ws.onclose=()=>{liveRetry=Math.min(liveRetry+1,8);setTimeout(connectLive,Math.min(1000*2**liveRetry,30000))};
+  ws.onerror=()=>{try{ws.close()}catch{}};
+ }catch(err){setTimeout(connectLive,5000)}
+}
+connectLive();
 window.addEventListener('message',e=>{const d=e.data;if(d&&typeof d==='object'&&(d.type==='ed-tiktok-event'||d.type==='ed-tiktok-gift'||d.kind))show(d.type==='ed-tiktok-gift'?{...d,kind:'gift'}:d)});
 window.addEventListener('ed-tiktok-event',e=>show(e.detail||{}));window.addEventListener('ed-tiktok-gift',e=>show({...e.detail,kind:'gift'}));
 document.querySelectorAll('button[data-kind]').forEach(b=>b.addEventListener('click',()=>show({kind:b.dataset.kind,nickname:'YOUR VIEWER',giftName:'MEGA GIFT',repeatCount:3,count:25})));
